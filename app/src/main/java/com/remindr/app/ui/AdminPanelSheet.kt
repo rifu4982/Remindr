@@ -18,8 +18,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,9 +32,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +48,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.remindr.app.data.AppThemeStyle
+import com.remindr.app.data.CloudSyncService
 import com.remindr.app.data.UserProfile
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -55,7 +61,7 @@ private const val ADMIN_PIN = "2026"
 @Composable
 fun AdminPanelSheet(
     currentTheme: AppThemeStyle,
-    profiles: List<UserProfile>,
+    localProfiles: List<UserProfile>,
     activeEmail: String,
     onDismiss: () -> Unit
 ) {
@@ -67,7 +73,33 @@ fun AdminPanelSheet(
     var unlocked by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
 
+    var isLoadingCloud by remember { mutableStateOf(false) }
+    var cloudError by remember { mutableStateOf(false) }
+    var displayedProfiles by remember(localProfiles) { mutableStateOf(localProfiles) }
+
+    val scope = rememberCoroutineScope()
     val dateFmt = remember { SimpleDateFormat("MMM d, h:mm a", Locale.getDefault()) }
+
+    fun refreshFromCloud() {
+        scope.launch {
+            isLoadingCloud = true
+            cloudError = false
+            val cloudUsers = CloudSyncService.fetchAllUsers()
+            isLoadingCloud = false
+            if (cloudUsers != null) {
+                val merged = (cloudUsers + localProfiles)
+                    .distinctBy { it.email.trim().lowercase() }
+                    .sortedByDescending { it.lastLoginMillis }
+                displayedProfiles = merged
+            } else {
+                cloudError = true
+            }
+        }
+    }
+
+    LaunchedEffect(unlocked) {
+        if (unlocked) refreshFromCloud()
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -93,14 +125,21 @@ fun AdminPanelSheet(
                     fontWeight = FontWeight.ExtraBold,
                     color = sheetText
                 )
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", tint = sheetText)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (unlocked) {
+                        IconButton(onClick = { refreshFromCloud() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh Live Users", tint = Color(0xFF2DD4BF))
+                        }
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = sheetText)
+                    }
                 }
             }
 
             if (!unlocked) {
                 Text(
-                    text = "Enter Admin PIN to view all logged-in Gmail accounts and activity.",
+                    text = "Enter Admin PIN to view all live logged-in Gmail accounts across all devices.",
                     fontSize = 12.sp,
                     color = sheetText.copy(alpha = 0.72f)
                 )
@@ -158,7 +197,7 @@ fun AdminPanelSheet(
                     Text("Unlock Admin Panel", fontWeight = FontWeight.ExtraBold)
                 }
             } else {
-                val totalLogins = profiles.sumOf { it.loginCount }
+                val totalLogins = displayedProfiles.sumOf { it.loginCount }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -170,7 +209,7 @@ fun AdminPanelSheet(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text("TOTAL USERS", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.65f))
-                            Text(profiles.size.toString(), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = sheetText)
+                            Text(displayedProfiles.size.toString(), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = sheetText)
                         }
                     }
                     Surface(
@@ -185,9 +224,26 @@ fun AdminPanelSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (isLoadingCloud) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color(0xFF2DD4BF))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Syncing live users from Firebase...", fontSize = 12.sp, color = Color(0xFF2DD4BF))
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                } else if (cloudError) {
+                    Text(
+                        text = "Offline mode: showing cached local logins (tap refresh when online).",
+                        fontSize = 11.5.sp,
+                        color = Color(0xFFF59E0B)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
                 Text(
-                    text = "LOGGED-IN GMAIL ACCOUNTS",
+                    text = "LIVE LOGGED-IN GMAIL ACCOUNTS",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.7.sp,
@@ -195,14 +251,14 @@ fun AdminPanelSheet(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                if (profiles.isEmpty()) {
+                if (displayedProfiles.isEmpty()) {
                     Text(
                         text = "No login records yet.",
                         fontSize = 13.sp,
                         color = sheetText.copy(alpha = 0.7f)
                     )
                 } else {
-                    profiles.forEach { p ->
+                    displayedProfiles.forEach { p ->
                         val isCurrent = p.email.equals(activeEmail, ignoreCase = true)
                         val lastSeen = if (p.lastLoginMillis > 0L) {
                             dateFmt.format(Date(p.lastLoginMillis))
@@ -248,7 +304,7 @@ fun AdminPanelSheet(
                                             color = Color(0xFF2DD4BF)
                                         ) {
                                             Text(
-                                                text = "Active",
+                                                text = "You",
                                                 fontSize = 9.5.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 color = Color(0xFF032227),

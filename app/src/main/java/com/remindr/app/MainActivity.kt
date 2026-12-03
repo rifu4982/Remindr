@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.remindr.app.data.AppThemeStyle
+import com.remindr.app.data.CloudSyncService
 import com.remindr.app.data.DeadlineRepository
 import com.remindr.app.data.ThemePreferenceStore
 import com.remindr.app.data.UserAccountStore
@@ -139,6 +140,11 @@ class MainActivity : ComponentActivity() {
                         onSignIn = { email, name ->
                             scope.launch {
                                 accountStore.signIn(email, name)
+                                CloudSyncService.reportUserLogin(email, name)
+                                val cloudDeadlines = CloudSyncService.pullUserDeadlines(email)
+                                if (!cloudDeadlines.isNullOrEmpty()) {
+                                    repository.saveDeadlines(cloudDeadlines, email)
+                                }
                             }
                         }
                     )
@@ -149,6 +155,10 @@ class MainActivity : ComponentActivity() {
                     val deadlines by userDeadlinesFlow.collectAsStateWithLifecycle(
                         initialValue = emptyList()
                     )
+
+                    LaunchedEffect(user.email) {
+                        CloudSyncService.reportUserLogin(user.email, user.displayName)
+                    }
 
                     LaunchedEffect(deadlines) {
                         ReminderAlarmScheduler.rescheduleAll(applicationContext, deadlines)
@@ -167,8 +177,9 @@ class MainActivity : ComponentActivity() {
                         },
                         onUpsertDeadline = { item ->
                             scope.launch {
-                                repository.upsertDeadline(item, user.email)
+                                val updatedList = repository.upsertDeadline(item, user.email)
                                 ReminderAlarmScheduler.scheduleDeadline(applicationContext, item)
+                                CloudSyncService.pushUserDeadlines(user.email, updatedList)
                             }
                         },
                         onToggleCompleted = { id ->
@@ -176,13 +187,16 @@ class MainActivity : ComponentActivity() {
                                 val updated = repository.toggleCompleted(id, user.email)
                                 if (updated != null) {
                                     ReminderAlarmScheduler.scheduleDeadline(applicationContext, updated)
+                                    val list = repository.getDeadlinesOnce(user.email)
+                                    CloudSyncService.pushUserDeadlines(user.email, list)
                                 }
                             }
                         },
                         onDeleteDeadline = { id ->
                             scope.launch {
-                                repository.deleteDeadline(id, user.email)
+                                val updatedList = repository.deleteDeadline(id, user.email)
                                 ReminderAlarmScheduler.cancelDeadline(applicationContext, id)
+                                CloudSyncService.pushUserDeadlines(user.email, updatedList)
                             }
                         },
                         onRequestPermissions = {

@@ -579,7 +579,7 @@ fun RemindrScreen(
     if (showAdminSheet) {
         AdminPanelSheet(
             currentTheme = theme,
-            profiles = savedProfiles,
+            localProfiles = savedProfiles,
             activeEmail = user.email,
             onDismiss = { showAdminSheet = false }
         )
