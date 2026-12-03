@@ -226,7 +226,8 @@ fun RemindrScreen(
                     }
                 }
 
-                // Notification Status Banner
+                // Notification Status Banner (auto-hides once permissions are active)
+                if (!(notificationsEnabled && exactAlarmsEnabled)) {
                 item(key = "notif_banner") {
                     val allReady = notificationsEnabled && exactAlarmsEnabled
                     Surface(
@@ -276,6 +277,8 @@ fun RemindrScreen(
                             }
                         }
                     }
+                }
+
                 }
 
                 // Hero Metrics
