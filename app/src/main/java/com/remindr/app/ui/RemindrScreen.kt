@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,7 +61,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,6 +91,7 @@ private val DotFinal = Color(0xFFEC4899)
 fun RemindrScreen(
     theme: AppThemeStyle,
     user: UserProfile,
+    savedProfiles: List<UserProfile>,
     deadlines: List<Deadline>,
     notificationsEnabled: Boolean,
     exactAlarmsEnabled: Boolean,
@@ -108,6 +112,7 @@ fun RemindrScreen(
     var showThemeSheet by remember { mutableStateOf(false) }
     var showUrgentSheet by remember { mutableStateOf(false) }
     var showAccountDialog by remember { mutableStateOf(false) }
+    var showAdminSheet by remember { mutableStateOf(false) }
     var showAddEditSheet by remember { mutableStateOf(false) }
     var editingDeadline by remember { mutableStateOf<Deadline?>(null) }
     var deletingDeadline by remember { mutableStateOf<Deadline?>(null) }
@@ -529,9 +534,30 @@ fun RemindrScreen(
                     Text(text = user.email, fontSize = 13.sp)
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Your exam dates and reminders are saved separately for this Gmail account. Switch accounts anytime without losing data.",
+                        text = "Your exam dates and reminders are saved separately for this Gmail account.",
                         fontSize = 12.sp
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                showAccountDialog = false
+                                showAdminSheet = true
+                            },
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF3D5444)
+                    ) {
+                        Text(
+                            text = "Admin Access (View Logged-in Users)",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 12.dp)
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -539,7 +565,7 @@ fun RemindrScreen(
                     showAccountDialog = false
                     onSignOut()
                 }) {
-                    Text("Switch Account / Sign Out", color = Color(0xFFF43F5E), fontWeight = FontWeight.Bold)
+                    Text("Switch / Sign Out", color = Color(0xFFF43F5E), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -547,6 +573,15 @@ fun RemindrScreen(
                     Text("Close")
                 }
             }
+        )
+    }
+
+    if (showAdminSheet) {
+        AdminPanelSheet(
+            currentTheme = theme,
+            profiles = savedProfiles,
+            activeEmail = user.email,
+            onDismiss = { showAdminSheet = false }
         )
     }
 
@@ -602,7 +637,11 @@ private fun TopBarHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(
+                start = if (theme.showDaisies) 18.dp else 0.dp,
+                top = 4.dp,
+                bottom = 4.dp
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -712,18 +751,24 @@ private fun TopBarHeader(
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .offset(x = 4.dp, y = (-4).dp)
-                            .size(18.dp)
+                            .offset(x = 5.dp, y = (-5).dp)
+                            .defaultMinSize(minWidth = 20.dp, minHeight = 20.dp)
                             .clip(CircleShape)
                             .background(theme.pillBg)
-                            .border(1.5.dp, theme.background, CircleShape),
+                            .border(1.5.dp, theme.background, CircleShape)
+                            .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = urgentCount.toString(),
-                            fontSize = 9.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = theme.pillText
+                            text = if (urgentCount > 99) "99+" else urgentCount.toString(),
+                            style = TextStyle(
+                                fontSize = 10.sp,
+                                lineHeight = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = theme.pillText,
+                                textAlign = TextAlign.Center,
+                                platformStyle = PlatformTextStyle(includeFontPadding = false)
+                            )
                         )
                     }
                 }

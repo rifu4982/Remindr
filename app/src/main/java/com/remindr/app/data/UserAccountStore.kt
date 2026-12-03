@@ -13,7 +13,9 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class UserProfile(
     val email: String,
-    val displayName: String = ""
+    val displayName: String = "",
+    val lastLoginMillis: Long = 0L,
+    val loginCount: Int = 1
 ) {
     val normalizedKey: String
         get() = email.trim().lowercase().replace(Regex("[^a-z0-9._-]"), "_")
@@ -31,7 +33,9 @@ class UserAccountStore(private val context: Context) {
 
     val savedProfilesFlow: Flow<List<UserProfile>> = context.remindrDataStore.data.map { prefs ->
         val raw = prefs[profilesJsonKey] ?: return@map emptyList()
-        runCatching { json.decodeFromString<List<UserProfile>>(raw) }.getOrElse { emptyList() }
+        runCatching { json.decodeFromString<List<UserProfile>>(raw) }
+            .getOrElse { emptyList() }
+            .sortedByDescending { it.lastLoginMillis }
     }
 
     val activeUserFlow: Flow<UserProfile?> = context.remindrDataStore.data.map { prefs ->
@@ -51,8 +55,7 @@ class UserAccountStore(private val context: Context) {
 
     suspend fun signIn(email: String, displayName: String = "") {
         val cleanEmail = email.trim().lowercase()
-        val cleanName = displayName.trim().ifBlank { cleanEmail.substringBefore("@") }
-        val newProfile = UserProfile(email = cleanEmail, displayName = cleanName)
+        val now = System.currentTimeMillis()
 
         context.remindrDataStore.edit { prefs ->
             val currentList = prefs[profilesJsonKey]?.let { raw ->
@@ -61,9 +64,24 @@ class UserAccountStore(private val context: Context) {
 
             val existingIdx = currentList.indexOfFirst { it.email.equals(cleanEmail, ignoreCase = true) }
             if (existingIdx >= 0) {
-                currentList[existingIdx] = newProfile
+                val prev = currentList[existingIdx]
+                val updatedName = displayName.trim().ifBlank { prev.displayName.ifBlank { cleanEmail.substringBefore("@") } }
+                currentList[existingIdx] = prev.copy(
+                    displayName = updatedName,
+                    lastLoginMillis = now,
+                    loginCount = prev.loginCount + 1
+                )
             } else {
-                currentList.add(0, newProfile)
+                val cleanName = displayName.trim().ifBlank { cleanEmail.substringBefore("@") }
+                currentList.add(
+                    0,
+                    UserProfile(
+                        email = cleanEmail,
+                        displayName = cleanName,
+                        lastLoginMillis = now,
+                        loginCount = 1
+                    )
+                )
             }
 
             prefs[profilesJsonKey] = json.encodeToString(currentList)

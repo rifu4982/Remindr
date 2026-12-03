@@ -105,10 +105,10 @@ fun TopographicBackground(
                     // 3. Minimal vector white daisies (3 top-left & 3 bottom-right) for Daisy Meadow
                     if (theme.showDaisies) {
                         val density = this.density
-                        val r = 13f * density
-                        val leftX = 24f * density
-                        val startTopY = 92f * density
-                        val gap = 36f * density
+                        val r = 10.5f * density
+                        val leftX = 16f * density
+                        val startTopY = 58f * density
+                        val gap = 28f * density
                         for (i in 0 until 3) {
                             drawVectorDaisy(Offset(leftX, startTopY + i * gap), r)
                         }

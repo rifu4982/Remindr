@@ -157,6 +157,7 @@ class MainActivity : ComponentActivity() {
                     RemindrScreen(
                         theme = currentTheme,
                         user = user,
+                        savedProfiles = savedProfiles,
                         deadlines = deadlines,
                         notificationsEnabled = notifEnabled,
                         exactAlarmsEnabled = exactEnabled,
