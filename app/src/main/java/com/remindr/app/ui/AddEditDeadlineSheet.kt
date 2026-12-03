@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.remindr.app.data.AppThemeStyle
@@ -112,7 +113,7 @@ fun AddEditDeadlineSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (existing == null) "New Deadline" else "Edit Deadline",
+                    text = if (existing == null) "New Exam Date" else "Edit Exam Date",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = sheetText
@@ -126,7 +127,7 @@ fun AddEditDeadlineSheet(
                 value = title,
                 onValueChange = { title = it },
                 label = { Text("Title *") },
-                placeholder = { Text("e.g., Algorithm Final Exam") },
+                placeholder = { Text("e.g., Algorithm Midterm Exam") },
                 singleLine = true,
                 colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
@@ -148,19 +149,32 @@ fun AddEditDeadlineSheet(
 
             Text("Category", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.8f))
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DeadlineCategory.entries.forEach { cat ->
-                    FilterChip(
-                        selected = category == cat,
-                        onClick = { category = cat },
-                        label = { Text(cat.label, fontSize = 12.sp) }
-                    )
+            DeadlineCategory.entries.chunked(3).forEach { rowCats ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    rowCats.forEach { cat ->
+                        FilterChip(
+                            selected = category == cat,
+                            onClick = { category = cat },
+                            label = {
+                                Text(
+                                    text = cat.label,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Due Date & Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.8f))
+            Text("Exam Date & Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.8f))
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -237,7 +251,7 @@ fun AddEditDeadlineSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Smart Reminder Before Due Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.8f))
+            Text("Smart Reminder Before Exam Time", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = sheetText.copy(alpha = 0.8f))
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -307,7 +321,7 @@ fun AddEditDeadlineSheet(
                 )
             ) {
                 Text(
-                    text = if (existing == null) "Save Deadline" else "Save Changes",
+                    text = if (existing == null) "Save Exam Date" else "Save Changes",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )

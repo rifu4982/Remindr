@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -58,10 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -74,30 +70,36 @@ import com.remindr.app.R
 import com.remindr.app.data.AppThemeStyle
 import com.remindr.app.data.Deadline
 import com.remindr.app.data.DeadlineCategory
+import com.remindr.app.data.UserProfile
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private val DotQuiz = Color(0xFFA855F7)
 private val DotExam = Color(0xFFF43F5E)
-private val DotAssignment = Color(0xFFF59E0B)
 private val DotPresentation = Color(0xFF38BDF8)
+private val DotAssignment = Color(0xFFF59E0B)
+private val DotMidterm = Color(0xFF10B981)
+private val DotFinal = Color(0xFFEC4899)
 
 @Composable
 fun RemindrScreen(
     theme: AppThemeStyle,
+    user: UserProfile,
     deadlines: List<Deadline>,
     notificationsEnabled: Boolean,
     exactAlarmsEnabled: Boolean,
+    currentVersion: String,
     onSelectTheme: (AppThemeStyle) -> Unit,
     onUpsertDeadline: (Deadline) -> Unit,
     onToggleCompleted: (String) -> Unit,
     onDeleteDeadline: (String) -> Unit,
-    currentVersion: String,
     onRequestPermissions: () -> Unit,
     onTestNotification: () -> Unit,
-    onCheckForUpdate: () -> Unit
+    onCheckForUpdate: () -> Unit,
+    onSignOut: () -> Unit
 ) {
     var selectedTab by remember { mutableStateOf("upcoming") }
     var selectedCategory by remember { mutableStateOf<DeadlineCategory?>(null) }
@@ -105,6 +107,7 @@ fun RemindrScreen(
 
     var showThemeSheet by remember { mutableStateOf(false) }
     var showUrgentSheet by remember { mutableStateOf(false) }
+    var showAccountDialog by remember { mutableStateOf(false) }
     var showAddEditSheet by remember { mutableStateOf(false) }
     var editingDeadline by remember { mutableStateOf<Deadline?>(null) }
     var deletingDeadline by remember { mutableStateOf<Deadline?>(null) }
@@ -168,8 +171,8 @@ fun RemindrScreen(
                     containerColor = theme.accent,
                     contentColor = theme.onAccent,
                     shape = RoundedCornerShape(999.dp),
-                    icon = { Icon(Icons.Default.Add, contentDescription = "Add") },
-                    text = { Text("Add Deadline", fontWeight = FontWeight.ExtraBold) }
+                    icon = { Icon(Icons.Default.Add, contentDescription = "Add Exam Date") },
+                    text = { Text("Add Exam Date", fontWeight = FontWeight.ExtraBold) }
                 )
             }
         ) { innerPadding ->
@@ -185,7 +188,9 @@ fun RemindrScreen(
                 item(key = "top_bar") {
                     TopBarHeader(
                         theme = theme,
+                        user = user,
                         urgentCount = urgentAll.size,
+                        onOpenAccount = { showAccountDialog = true },
                         onOpenThemePicker = { showThemeSheet = true },
                         onOpenUrgentSheet = { showUrgentSheet = true }
                     )
@@ -228,57 +233,49 @@ fun RemindrScreen(
 
                 // Notification Status Banner (auto-hides once permissions are active)
                 if (!(notificationsEnabled && exactAlarmsEnabled)) {
-                item(key = "notif_banner") {
-                    val allReady = notificationsEnabled && exactAlarmsEnabled
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = theme.surface,
-                        border = BorderStroke(1.dp, theme.border)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                    item(key = "notif_banner") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = theme.surface,
+                            border = BorderStroke(1.dp, theme.border)
                         ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
-                                Text(
-                                    text = if (allReady) "System Notifications Active" else "Enable Mobile Notifications",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = theme.onCard
-                                )
-                                Text(
-                                    text = if (allReady) {
-                                        "Exact alarms with sound, vibration & Snooze 10m armed."
-                                    } else {
-                                        "Receive reliable alerts even when the app is closed."
-                                    },
-                                    fontSize = 11.5.sp,
-                                    color = theme.onCardMuted
-                                )
-                            }
-                            Surface(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .clickable {
-                                        if (allReady) onTestNotification() else onRequestPermissions()
-                                    },
-                                shape = RoundedCornerShape(999.dp),
-                                color = theme.pillBg
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = if (allReady) "Test Alert" else "Enable",
-                                    color = theme.pillText,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                )
+                                Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                    Text(
+                                        text = "Enable Mobile Notifications",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = theme.onCard
+                                    )
+                                    Text(
+                                        text = "Receive reliable alerts even when the app is closed.",
+                                        fontSize = 11.5.sp,
+                                        color = theme.onCardMuted
+                                    )
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable { onRequestPermissions() },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = theme.pillBg
+                                ) {
+                                    Text(
+                                        text = "Enable",
+                                        color = theme.pillText,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                    )
+                                }
                             }
                         }
                     }
-                }
-
                 }
 
                 // Hero Metrics
@@ -289,7 +286,7 @@ fun RemindrScreen(
                     ) {
                         MetricCard(
                             theme = theme,
-                            label = "ACTIVE DEADLINES",
+                            label = "ACTIVE EXAM DATES",
                             value = activeAll.size.toString(),
                             subtitle = "Upcoming milestones",
                             modifier = Modifier.weight(1f)
@@ -326,7 +323,7 @@ fun RemindrScreen(
                             Box(modifier = Modifier.weight(1f)) {
                                 if (searchQuery.isEmpty()) {
                                     Text(
-                                        text = "Search exams, courses, or notes",
+                                        text = "Search quizzes, exams, courses, or notes",
                                         fontSize = 14.sp,
                                         color = theme.onCardMuted
                                     )
@@ -354,7 +351,7 @@ fun RemindrScreen(
                     }
                 }
 
-                // Category Filter Chips
+                // 6 Category Filter Chips: All, Quiz, Exam, Presentation, Assignment, Midterm, Final
                 item(key = "filter_chips") {
                     Row(
                         modifier = Modifier
@@ -381,7 +378,7 @@ fun RemindrScreen(
                     }
                 }
 
-                // Deadlines List Sections
+                // Exam Dates List Sections
                 if (filtered.isEmpty()) {
                     item(key = "empty_state") {
                         Surface(
@@ -395,14 +392,14 @@ fun RemindrScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = if (selectedTab == "completed") "No completed deadlines yet" else "No matching deadlines",
+                                    text = if (selectedTab == "completed") "No completed exam dates yet" else "No matching exam dates",
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = theme.onCard
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Tap + Add Deadline to log an exam, assignment, or presentation with a smart reminder.",
+                                    text = "Tap + Add Exam Date to log a quiz, exam, midterm, final, assignment, or presentation.",
                                     fontSize = 12.sp,
                                     color = theme.onCardMuted
                                 )
@@ -517,6 +514,42 @@ fun RemindrScreen(
         )
     }
 
+    if (showAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { showAccountDialog = false },
+            title = { Text("Signed-in Gmail Account", fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(
+                        text = user.displayName.ifBlank { user.email.substringBefore("@") },
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(text = user.email, fontSize = 13.sp)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Your exam dates and reminders are saved separately for this Gmail account. Switch accounts anytime without losing data.",
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAccountDialog = false
+                    onSignOut()
+                }) {
+                    Text("Switch Account / Sign Out", color = Color(0xFFF43F5E), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAccountDialog = false }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+
     if (showAddEditSheet) {
         AddEditDeadlineSheet(
             currentTheme = theme,
@@ -525,7 +558,7 @@ fun RemindrScreen(
                 onUpsertDeadline(saved)
                 showAddEditSheet = false
                 editingDeadline = null
-                scope.launch { snackbarHostState.showSnackbar("Deadline saved & alarm scheduled!") }
+                scope.launch { snackbarHostState.showSnackbar("Exam date saved & alarm scheduled!") }
             },
             onDismiss = {
                 showAddEditSheet = false
@@ -537,13 +570,13 @@ fun RemindrScreen(
     deletingDeadline?.let { item ->
         AlertDialog(
             onDismissRequest = { deletingDeadline = null },
-            title = { Text("Delete Deadline?") },
+            title = { Text("Delete Exam Date?") },
             text = { Text("Delete '${item.title}' and cancel its scheduled reminder?") },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteDeadline(item.id)
                     deletingDeadline = null
-                    scope.launch { snackbarHostState.showSnackbar("Deadline deleted") }
+                    scope.launch { snackbarHostState.showSnackbar("Exam date deleted") }
                 }) {
                     Text("Delete", color = Color(0xFFF43F5E), fontWeight = FontWeight.Bold)
                 }
@@ -560,7 +593,9 @@ fun RemindrScreen(
 @Composable
 private fun TopBarHeader(
     theme: AppThemeStyle,
+    user: UserProfile,
     urgentCount: Int,
+    onOpenAccount: () -> Unit,
     onOpenThemePicker: () -> Unit,
     onOpenUrgentSheet: () -> Unit
 ) {
@@ -571,7 +606,10 @@ private fun TopBarHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).padding(end = 8.dp)
+        ) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -596,16 +634,35 @@ private fun TopBarHeader(
                     color = theme.onBackground
                 )
                 Text(
-                    text = "Exams · Assignments · Presentations",
+                    text = user.email,
                     fontSize = 11.sp,
-                    color = theme.onBackgroundMuted
+                    color = theme.onBackgroundMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val iconBg = if (theme == AppThemeStyle.TAUPE_AMOLED) Color(0x38AA997F) else theme.surface
             val iconTint = if (theme == AppThemeStyle.TAUPE_AMOLED) Color(0xFFF5EFE6) else theme.onBackground
+
+            // Account Avatar Button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(theme.accent)
+                    .clickable(onClick = onOpenAccount),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = user.initial,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = theme.onAccent
+                )
+            }
 
             // Top Bar Palette Icon (Custom Background Theme Picker)
             Surface(
@@ -848,7 +905,7 @@ private fun DeadlineCard(
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
                             text = deadline.title,
                             fontSize = 15.sp,
@@ -867,35 +924,43 @@ private fun DeadlineCard(
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Cleanly separated Edit & Delete circular buttons (zero overlap!)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         if (!theme.floatingLeftEditBadge) {
-                            IconButton(
-                                onClick = onEdit,
+                            Box(
                                 modifier = Modifier
-                                    .size(30.dp)
+                                    .size(34.dp)
                                     .clip(CircleShape)
                                     .background(theme.editBadgeBg)
+                                    .border(1.dp, theme.border, CircleShape)
+                                    .clickable(onClick = onEdit),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = "Edit",
                                     tint = theme.editBadgeColor,
-                                    modifier = Modifier.size(15.dp)
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                         }
-                        IconButton(
-                            onClick = onDelete,
+                        Box(
                             modifier = Modifier
-                                .size(30.dp)
+                                .size(34.dp)
                                 .clip(CircleShape)
                                 .background(theme.editBadgeBg)
+                                .border(1.dp, theme.border, CircleShape)
+                                .clickable(onClick = onDelete),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Delete",
                                 tint = theme.editBadgeColor,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
@@ -1000,7 +1065,7 @@ private fun DeadlineCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit deadline",
+                    contentDescription = "Edit exam date",
                     tint = theme.editBadgeColor,
                     modifier = Modifier.size(16.dp)
                 )
@@ -1010,9 +1075,12 @@ private fun DeadlineCard(
 }
 
 private fun categoryDotColor(category: DeadlineCategory): Color = when (category) {
+    DeadlineCategory.QUIZ -> DotQuiz
     DeadlineCategory.EXAM -> DotExam
-    DeadlineCategory.ASSIGNMENT -> DotAssignment
     DeadlineCategory.PRESENTATION -> DotPresentation
+    DeadlineCategory.ASSIGNMENT -> DotAssignment
+    DeadlineCategory.MIDTERM -> DotMidterm
+    DeadlineCategory.FINAL -> DotFinal
 }
 
 fun formatCountdown(dueAtMillis: Long, nowMillis: Long = System.currentTimeMillis()): Pair<String, Boolean> {

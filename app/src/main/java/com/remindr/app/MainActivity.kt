@@ -38,8 +38,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.remindr.app.data.AppThemeStyle
 import com.remindr.app.data.DeadlineRepository
 import com.remindr.app.data.ThemePreferenceStore
+import com.remindr.app.data.UserAccountStore
 import com.remindr.app.notifications.ReminderAlarmScheduler
 import com.remindr.app.notifications.ReminderNotificationHelper
+import com.remindr.app.ui.LoginScreen
 import com.remindr.app.ui.RemindrScreen
 import com.remindr.app.updater.AppUpdater
 import com.remindr.app.updater.UpdateInfo
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var themeStore: ThemePreferenceStore
     private lateinit var repository: DeadlineRepository
+    private lateinit var accountStore: UserAccountStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +59,7 @@ class MainActivity : ComponentActivity() {
 
         themeStore = ThemePreferenceStore(applicationContext)
         repository = DeadlineRepository(applicationContext)
+        accountStore = UserAccountStore(applicationContext)
         ReminderNotificationHelper.ensureChannel(applicationContext)
 
         val currentVersion = AppUpdater.getCurrentVersionName(this)
@@ -64,7 +68,10 @@ class MainActivity : ComponentActivity() {
             val currentTheme by themeStore.selectedTheme.collectAsStateWithLifecycle(
                 initialValue = AppThemeStyle.MIDNIGHT_TEAL
             )
-            val deadlines by repository.deadlinesFlow.collectAsStateWithLifecycle(
+            val activeUser by accountStore.activeUserFlow.collectAsStateWithLifecycle(
+                initialValue = null
+            )
+            val savedProfiles by accountStore.savedProfilesFlow.collectAsStateWithLifecycle(
                 initialValue = emptyList()
             )
             val scope = rememberCoroutineScope()
@@ -94,7 +101,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Silent background update check on launch
             LaunchedEffect(Unit) {
                 availableUpdate = AppUpdater.checkForUpdate(applicationContext)
             }
@@ -106,10 +112,6 @@ class MainActivity : ComponentActivity() {
                     SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 }
                 enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
-            }
-
-            LaunchedEffect(deadlines) {
-                ReminderAlarmScheduler.rescheduleAll(applicationContext, deadlines)
             }
 
             val colorScheme = if (currentTheme.isLight) {
@@ -129,78 +131,106 @@ class MainActivity : ComponentActivity() {
             }
 
             MaterialTheme(colorScheme = colorScheme) {
-                RemindrScreen(
-                    theme = currentTheme,
-                    deadlines = deadlines,
-                    notificationsEnabled = notifEnabled,
-                    exactAlarmsEnabled = exactEnabled,
-                    currentVersion = currentVersion,
-                    onSelectTheme = { style ->
-                        scope.launch { themeStore.saveTheme(style) }
-                    },
-                    onUpsertDeadline = { item ->
-                        scope.launch {
-                            repository.upsertDeadline(item)
-                            ReminderAlarmScheduler.scheduleDeadline(applicationContext, item)
-                        }
-                    },
-                    onToggleCompleted = { id ->
-                        scope.launch {
-                            val updated = repository.toggleCompleted(id)
-                            if (updated != null) {
-                                ReminderAlarmScheduler.scheduleDeadline(applicationContext, updated)
+                val user = activeUser
+                if (user == null) {
+                    LoginScreen(
+                        theme = currentTheme,
+                        savedProfiles = savedProfiles,
+                        onSignIn = { email, name ->
+                            scope.launch {
+                                accountStore.signIn(email, name)
                             }
                         }
-                    },
-                    onDeleteDeadline = { id ->
-                        scope.launch {
-                            repository.deleteDeadline(id)
-                            ReminderAlarmScheduler.cancelDeadline(applicationContext, id)
-                        }
-                    },
-                    onRequestPermissions = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !ReminderNotificationHelper.hasNotificationPermission(this)
-                        ) {
-                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                            !ReminderAlarmScheduler.canScheduleExactAlarms(this)
-                        ) {
-                            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                data = Uri.parse("package:$packageName")
-                            }
-                            runCatching { startActivity(intent) }
-                        } else {
-                            notifEnabled = ReminderNotificationHelper.hasNotificationPermission(this)
-                            exactEnabled = ReminderAlarmScheduler.canScheduleExactAlarms(this)
-                            ReminderNotificationHelper.showTestNotification(applicationContext)
-                        }
-                    },
-                    onTestNotification = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !ReminderNotificationHelper.hasNotificationPermission(this)
-                        ) {
-                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            ReminderNotificationHelper.showTestNotification(applicationContext)
-                        }
-                    },
-                    onCheckForUpdate = {
-                        scope.launch {
-                            Toast.makeText(this@MainActivity, "Checking for updates...", Toast.LENGTH_SHORT).show()
-                            val info = AppUpdater.checkForUpdate(applicationContext)
-                            if (info != null) {
-                                availableUpdate = info
-                            } else {
-                                Toast.makeText(
-                                    this@MainActivity,
-                                    "You are on the latest version (v$currentVersion)",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
+                    )
+                } else {
+                    val userDeadlinesFlow = remember(user.email) {
+                        repository.deadlinesFlowForUser(user.email)
                     }
-                )
+                    val deadlines by userDeadlinesFlow.collectAsStateWithLifecycle(
+                        initialValue = emptyList()
+                    )
+
+                    LaunchedEffect(deadlines) {
+                        ReminderAlarmScheduler.rescheduleAll(applicationContext, deadlines)
+                    }
+
+                    RemindrScreen(
+                        theme = currentTheme,
+                        user = user,
+                        deadlines = deadlines,
+                        notificationsEnabled = notifEnabled,
+                        exactAlarmsEnabled = exactEnabled,
+                        currentVersion = currentVersion,
+                        onSelectTheme = { style ->
+                            scope.launch { themeStore.saveTheme(style) }
+                        },
+                        onUpsertDeadline = { item ->
+                            scope.launch {
+                                repository.upsertDeadline(item, user.email)
+                                ReminderAlarmScheduler.scheduleDeadline(applicationContext, item)
+                            }
+                        },
+                        onToggleCompleted = { id ->
+                            scope.launch {
+                                val updated = repository.toggleCompleted(id, user.email)
+                                if (updated != null) {
+                                    ReminderAlarmScheduler.scheduleDeadline(applicationContext, updated)
+                                }
+                            }
+                        },
+                        onDeleteDeadline = { id ->
+                            scope.launch {
+                                repository.deleteDeadline(id, user.email)
+                                ReminderAlarmScheduler.cancelDeadline(applicationContext, id)
+                            }
+                        },
+                        onRequestPermissions = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                !ReminderNotificationHelper.hasNotificationPermission(this)
+                            ) {
+                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                !ReminderAlarmScheduler.canScheduleExactAlarms(this)
+                            ) {
+                                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                    data = Uri.parse("package:$packageName")
+                                }
+                                runCatching { startActivity(intent) }
+                            } else {
+                                notifEnabled = ReminderNotificationHelper.hasNotificationPermission(this)
+                                exactEnabled = ReminderAlarmScheduler.canScheduleExactAlarms(this)
+                                ReminderNotificationHelper.showTestNotification(applicationContext)
+                            }
+                        },
+                        onTestNotification = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                !ReminderNotificationHelper.hasNotificationPermission(this)
+                            ) {
+                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                ReminderNotificationHelper.showTestNotification(applicationContext)
+                            }
+                        },
+                        onCheckForUpdate = {
+                            scope.launch {
+                                Toast.makeText(this@MainActivity, "Checking for updates...", Toast.LENGTH_SHORT).show()
+                                val info = AppUpdater.checkForUpdate(applicationContext)
+                                if (info != null) {
+                                    availableUpdate = info
+                                } else {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "You are on the latest version (v$currentVersion)",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        },
+                        onSignOut = {
+                            scope.launch { accountStore.signOut() }
+                        }
+                    )
+                }
 
                 availableUpdate?.let { update ->
                     AlertDialog(

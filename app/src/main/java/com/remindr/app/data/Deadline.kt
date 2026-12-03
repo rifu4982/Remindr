@@ -4,9 +4,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class DeadlineCategory(val label: String) {
+    QUIZ("Quiz"),
     EXAM("Exam"),
+    PRESENTATION("Presentation"),
     ASSIGNMENT("Assignment"),
-    PRESENTATION("Presentation")
+    MIDTERM("Midterm"),
+    FINAL("Final")
 }
 
 @Serializable
