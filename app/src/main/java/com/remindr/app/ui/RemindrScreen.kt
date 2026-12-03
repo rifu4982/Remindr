@@ -608,9 +608,14 @@ fun RemindrScreen(
     if (showThemeSheet) {
         ThemePickerSheet(
             currentTheme = theme,
+            customThemeConfig = customThemeConfig,
             onSelectTheme = { style ->
                 onSelectTheme(style)
                 scope.launch { snackbarHostState.showSnackbar("Theme updated: ${style.displayName}") }
+            },
+            onSaveCustomTheme = { cfg ->
+                onSaveCustomTheme(cfg)
+                scope.launch { snackbarHostState.showSnackbar("Custom theme saved!") }
             },
             onDismiss = { showThemeSheet = false }
         )
