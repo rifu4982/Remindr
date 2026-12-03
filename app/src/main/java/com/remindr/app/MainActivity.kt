@@ -1,0 +1,288 @@
+package com.remindr.app
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.remindr.app.data.AppThemeStyle
+import com.remindr.app.data.DeadlineRepository
+import com.remindr.app.data.ThemePreferenceStore
+import com.remindr.app.notifications.ReminderAlarmScheduler
+import com.remindr.app.notifications.ReminderNotificationHelper
+import com.remindr.app.ui.RemindrScreen
+import com.remindr.app.updater.AppUpdater
+import com.remindr.app.updater.UpdateInfo
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+
+    private lateinit var themeStore: ThemePreferenceStore
+    private lateinit var repository: DeadlineRepository
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        themeStore = ThemePreferenceStore(applicationContext)
+        repository = DeadlineRepository(applicationContext)
+        ReminderNotificationHelper.ensureChannel(applicationContext)
+
+        val currentVersion = AppUpdater.getCurrentVersionName(this)
+
+        setContent {
+            val currentTheme by themeStore.selectedTheme.collectAsStateWithLifecycle(
+                initialValue = AppThemeStyle.MIDNIGHT_TEAL
+            )
+            val deadlines by repository.deadlinesFlow.collectAsStateWithLifecycle(
+                initialValue = emptyList()
+            )
+            val scope = rememberCoroutineScope()
+
+            var notifEnabled by remember {
+                mutableStateOf(ReminderNotificationHelper.hasNotificationPermission(this))
+            }
+            var exactEnabled by remember {
+                mutableStateOf(ReminderAlarmScheduler.canScheduleExactAlarms(this))
+            }
+
+            // In-App Auto-Update state
+            var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+            var isDownloadingUpdate by remember { mutableStateOf(false) }
+            var downloadProgress by remember { mutableFloatStateOf(0f) }
+
+            val notifLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                notifEnabled = granted || ReminderNotificationHelper.hasNotificationPermission(this)
+                exactEnabled = ReminderAlarmScheduler.canScheduleExactAlarms(this)
+                if (notifEnabled && !exactEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
+                    runCatching { startActivity(intent) }
+                }
+            }
+
+            // Silent background update check on launch
+            LaunchedEffect(Unit) {
+                availableUpdate = AppUpdater.checkForUpdate(applicationContext)
+            }
+
+            LaunchedEffect(currentTheme) {
+                val barStyle = if (currentTheme.isLight) {
+                    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+
+            LaunchedEffect(deadlines) {
+                ReminderAlarmScheduler.rescheduleAll(applicationContext, deadlines)
+            }
+
+            val colorScheme = if (currentTheme.isLight) {
+                lightColorScheme(
+                    primary = currentTheme.accent,
+                    onPrimary = currentTheme.onAccent,
+                    background = currentTheme.background,
+                    surface = currentTheme.surface
+                )
+            } else {
+                darkColorScheme(
+                    primary = currentTheme.accent,
+                    onPrimary = currentTheme.onAccent,
+                    background = currentTheme.background,
+                    surface = currentTheme.surface
+                )
+            }
+
+            MaterialTheme(colorScheme = colorScheme) {
+                RemindrScreen(
+                    theme = currentTheme,
+                    deadlines = deadlines,
+                    notificationsEnabled = notifEnabled,
+                    exactAlarmsEnabled = exactEnabled,
+                    currentVersion = currentVersion,
+                    onSelectTheme = { style ->
+                        scope.launch { themeStore.saveTheme(style) }
+                    },
+                    onUpsertDeadline = { item ->
+                        scope.launch {
+                            repository.upsertDeadline(item)
+                            ReminderAlarmScheduler.scheduleDeadline(applicationContext, item)
+                        }
+                    },
+                    onToggleCompleted = { id ->
+                        scope.launch {
+                            val updated = repository.toggleCompleted(id)
+                            if (updated != null) {
+                                ReminderAlarmScheduler.scheduleDeadline(applicationContext, updated)
+                            }
+                        }
+                    },
+                    onDeleteDeadline = { id ->
+                        scope.launch {
+                            repository.deleteDeadline(id)
+                            ReminderAlarmScheduler.cancelDeadline(applicationContext, id)
+                        }
+                    },
+                    onRequestPermissions = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !ReminderNotificationHelper.hasNotificationPermission(this)
+                        ) {
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            !ReminderAlarmScheduler.canScheduleExactAlarms(this)
+                        ) {
+                            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                data = Uri.parse("package:$packageName")
+                            }
+                            runCatching { startActivity(intent) }
+                        } else {
+                            notifEnabled = ReminderNotificationHelper.hasNotificationPermission(this)
+                            exactEnabled = ReminderAlarmScheduler.canScheduleExactAlarms(this)
+                            ReminderNotificationHelper.showTestNotification(applicationContext)
+                        }
+                    },
+                    onTestNotification = {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !ReminderNotificationHelper.hasNotificationPermission(this)
+                        ) {
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            ReminderNotificationHelper.showTestNotification(applicationContext)
+                        }
+                    },
+                    onCheckForUpdate = {
+                        scope.launch {
+                            Toast.makeText(this@MainActivity, "Checking for updates...", Toast.LENGTH_SHORT).show()
+                            val info = AppUpdater.checkForUpdate(applicationContext)
+                            if (info != null) {
+                                availableUpdate = info
+                            } else {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "You are on the latest version (v$currentVersion)",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                )
+
+                availableUpdate?.let { update ->
+                    AlertDialog(
+                        onDismissRequest = {
+                            if (!isDownloadingUpdate) availableUpdate = null
+                        },
+                        title = {
+                            Text(
+                                text = "Update Available (v${update.latestVersion})",
+                                fontWeight = FontWeight.Bold
+                            )
+                        },
+                        text = {
+                            Column {
+                                Text(text = update.releaseNotes)
+                                if (isDownloadingUpdate) {
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    LinearProgressIndicator(
+                                        progress = { downloadProgress },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(text = "Downloading... ${(downloadProgress * 100).toInt()}%")
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                enabled = !isDownloadingUpdate,
+                                onClick = {
+                                    if (!AppUpdater.canInstallPackages(this@MainActivity)) {
+                                        Toast.makeText(
+                                            this@MainActivity,
+                                            "Allow 'Install unknown apps' for Remindr, then tap Update Now again.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        AppUpdater.openUnknownSourcesSettings(this@MainActivity)
+                                        return@TextButton
+                                    }
+                                    scope.launch {
+                                        isDownloadingUpdate = true
+                                        downloadProgress = 0f
+                                        val apkFile = AppUpdater.downloadApk(
+                                            context = applicationContext,
+                                            downloadUrl = update.apkDownloadUrl,
+                                            onProgress = { p -> downloadProgress = p }
+                                        )
+                                        isDownloadingUpdate = false
+                                        if (apkFile != null) {
+                                            availableUpdate = null
+                                            AppUpdater.installApk(this@MainActivity, apkFile)
+                                        } else {
+                                            Toast.makeText(
+                                                this@MainActivity,
+                                                "Download failed. Check your internet and try again.",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            ) {
+                                Text(
+                                    text = if (isDownloadingUpdate) "Downloading..." else "Update Now",
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        },
+                        dismissButton = {
+                            if (!isDownloadingUpdate) {
+                                TextButton(onClick = { availableUpdate = null }) {
+                                    Text("Later")
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ReminderNotificationHelper.ensureChannel(applicationContext)
+    }
+}
