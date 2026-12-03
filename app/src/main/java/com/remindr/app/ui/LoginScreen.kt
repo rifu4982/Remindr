@@ -44,12 +44,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.remindr.app.R
+import com.remindr.app.data.AppTheme
 import com.remindr.app.data.AppThemeStyle
 import com.remindr.app.data.UserProfile
 
 @Composable
 fun LoginScreen(
-    theme: AppThemeStyle,
+    theme: AppTheme,
     savedProfiles: List<UserProfile>,
     onSignIn: (email: String, displayName: String) -> Unit
 ) {

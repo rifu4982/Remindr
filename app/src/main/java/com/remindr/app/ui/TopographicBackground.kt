@@ -1,9 +1,12 @@
 package com.remindr.app.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -15,34 +18,39 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import com.remindr.app.data.AppTheme
 import com.remindr.app.data.AppThemeStyle
 import kotlin.random.Random
 
 /**
  * Lightweight, zero-lag procedural background engine.
  * All Path curves and deterministic grain points are memoized via remember + drawWithCache
- * so LazyColumn scrolling remains 60-120fps on low-RAM Android devices with zero PNG/JPEG assets.
+ * so LazyColumn scrolling remains 60-120fps on 1GB RAM Android devices with zero PNG/JPEG assets.
  */
 @Composable
 fun TopographicBackground(
-    theme: AppThemeStyle,
+    theme: AppTheme,
     modifier: Modifier = Modifier
 ) {
-    // Precompute deterministic normalized grain dots once
+    val animatedBg by animateColorAsState(
+        targetValue = theme.background,
+        animationSpec = tween(durationMillis = 280),
+        label = "bgColor"
+    )
+
     val grainSeeds = remember {
         val rng = Random(4207)
-        FloatArray(1600) { rng.nextFloat() }
+        FloatArray(1400) { rng.nextFloat() }
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(theme.background)
+            .background(animatedBg)
             .drawWithCache {
                 val w = size.width
                 val h = size.height
 
-                // Cache topographic wave paths only when canvas dimensions change
                 val topoPaths: List<Path> = if (theme.topoAlpha > 0f) {
                     val spacing = 140f
                     val rows = (h / spacing).toInt() + 2
@@ -69,7 +77,6 @@ fun TopographicBackground(
                     emptyList()
                 }
 
-                // Cache grain coordinates in screen pixels
                 val grainOffsets: List<Offset> = if (theme.grainAlpha > 0f) {
                     val count = grainSeeds.size / 2
                     List(count) { i ->
@@ -86,12 +93,10 @@ fun TopographicBackground(
                 val strokeStyle = Stroke(width = 1.6f, cap = StrokeCap.Round)
 
                 onDrawBehind {
-                    // 1. Cached topographic contours
                     for (path in topoPaths) {
                         drawPath(path = path, color = topoColor, style = strokeStyle)
                     }
 
-                    // 2. Cached lightweight grain noise
                     if (grainOffsets.isNotEmpty()) {
                         for (i in grainOffsets.indices) {
                             drawCircle(
@@ -102,7 +107,6 @@ fun TopographicBackground(
                         }
                     }
 
-                    // 3. Minimal vector white daisies (3 top-left & 3 bottom-right) for Daisy Meadow
                     if (theme.showDaisies) {
                         val density = this.density
                         val r = 10.5f * density

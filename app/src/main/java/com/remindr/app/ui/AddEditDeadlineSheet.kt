@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.remindr.app.data.AppTheme
 import com.remindr.app.data.AppThemeStyle
 import com.remindr.app.data.Deadline
 import com.remindr.app.data.DeadlineCategory
@@ -63,15 +64,15 @@ private val REMINDER_OPTIONS = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditDeadlineSheet(
-    currentTheme: AppThemeStyle,
+    currentTheme: AppTheme,
     existing: Deadline?,
     onSave: (Deadline) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sheetBg = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color.White else Color(0xFF101A1F)
-    val sheetText = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color(0xFF1F1515) else Color(0xFFF4F8F8)
+    val sheetBg = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color.White else Color(0xFF101A1F)
+    val sheetText = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color(0xFF1F1515) else Color(0xFFF4F8F8)
 
     var title by remember(existing) { mutableStateOf(existing?.title ?: "") }
     var course by remember(existing) { mutableStateOf(existing?.course ?: "") }
@@ -316,8 +317,8 @@ fun AddEditDeadlineSheet(
                     .height(50.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color(0xFF7A1E1F) else Color(0xFF2DD4BF),
-                    contentColor = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color.White else Color(0xFF032227)
+                    containerColor = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color(0xFF7A1E1F) else Color(0xFF2DD4BF),
+                    contentColor = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color.White else Color(0xFF032227)
                 )
             ) {
                 Text(

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.remindr.app.data.AppTheme
 import com.remindr.app.data.AppThemeStyle
 import com.remindr.app.data.CloudSyncService
 import com.remindr.app.data.UserProfile
@@ -60,14 +61,14 @@ private const val ADMIN_PIN = "2026"
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminPanelSheet(
-    currentTheme: AppThemeStyle,
+    currentTheme: AppTheme,
     localProfiles: List<UserProfile>,
     activeEmail: String,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sheetBg = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color.White else Color(0xFF101A1F)
-    val sheetText = if (currentTheme == AppThemeStyle.CRIMSON_LIGHT) Color(0xFF1F1515) else Color(0xFFF4F8F8)
+    val sheetBg = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color.White else Color(0xFF101A1F)
+    val sheetText = if (currentTheme.id == AppThemeStyle.CRIMSON_LIGHT.id) Color(0xFF1F1515) else Color(0xFFF4F8F8)
 
     var pinInput by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(false) }

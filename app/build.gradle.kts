@@ -13,8 +13,8 @@ android {
         applicationId = "com.remindr.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.5.0"
+        versionCode = 10
+        versionName = "2.7.0"
 
         vectorDrawables {
             useSupportLibrary = true

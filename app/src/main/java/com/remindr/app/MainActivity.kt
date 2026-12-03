@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.remindr.app.data.AppThemeStyle
+import com.remindr.app.data.CustomThemeConfig
+import com.remindr.app.data.toAppTheme
 import com.remindr.app.data.CloudSyncService
 import com.remindr.app.data.DeadlineRepository
 import com.remindr.app.data.ThemePreferenceStore
@@ -67,13 +69,16 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val currentTheme by themeStore.selectedTheme.collectAsStateWithLifecycle(
-                initialValue = AppThemeStyle.MIDNIGHT_TEAL
+                initialValue = AppThemeStyle.MIDNIGHT_TEAL.toAppTheme()
             )
             val activeUser by accountStore.activeUserFlow.collectAsStateWithLifecycle(
                 initialValue = null
             )
             val savedProfiles by accountStore.savedProfilesFlow.collectAsStateWithLifecycle(
                 initialValue = emptyList()
+            )
+            val customThemeConfig by themeStore.customThemeConfig.collectAsStateWithLifecycle(
+                initialValue = CustomThemeConfig()
             )
             val scope = rememberCoroutineScope()
 
@@ -86,6 +91,7 @@ class MainActivity : ComponentActivity() {
 
             // In-App Auto-Update state
             var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+            var persistentUpdateBanner by remember { mutableStateOf<UpdateInfo?>(null) }
             var isDownloadingUpdate by remember { mutableStateOf(false) }
             var downloadProgress by remember { mutableFloatStateOf(0f) }
 
@@ -103,7 +109,11 @@ class MainActivity : ComponentActivity() {
             }
 
             LaunchedEffect(Unit) {
-                availableUpdate = AppUpdater.checkForUpdate(applicationContext)
+                val found = AppUpdater.checkForUpdate(applicationContext)
+                if (found != null) {
+                    availableUpdate = found
+                    persistentUpdateBanner = found
+                }
             }
 
             LaunchedEffect(currentTheme) {
@@ -172,8 +182,14 @@ class MainActivity : ComponentActivity() {
                         notificationsEnabled = notifEnabled,
                         exactAlarmsEnabled = exactEnabled,
                         currentVersion = currentVersion,
+                        pendingUpdateBanner = persistentUpdateBanner,
+                        onOpenUpdatePopup = { availableUpdate = persistentUpdateBanner },
+                        customThemeConfig = customThemeConfig,
                         onSelectTheme = { style ->
                             scope.launch { themeStore.saveTheme(style) }
+                        },
+                        onSaveCustomTheme = { cfg ->
+                            scope.launch { themeStore.saveCustomTheme(cfg) }
                         },
                         onUpsertDeadline = { item ->
                             scope.launch {
@@ -232,6 +248,7 @@ class MainActivity : ComponentActivity() {
                                 val info = AppUpdater.checkForUpdate(applicationContext)
                                 if (info != null) {
                                     availableUpdate = info
+                                    persistentUpdateBanner = info
                                 } else {
                                     Toast.makeText(
                                         this@MainActivity,

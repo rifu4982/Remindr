@@ -2,6 +2,7 @@ package com.remindr.app.data
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -9,8 +10,83 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 val Context.remindrDataStore: DataStore<Preferences> by preferencesDataStore(name = "remindr_prefs")
+
+@Serializable
+data class CustomThemeConfig(
+    val enabled: Boolean = false,
+    val backgroundHex: Long = 0xFF111512L,
+    val surfaceHex: Long = 0xFF1E2420L,
+    val accentHex: Long = 0xFFA9BA8EL,
+    val textHex: Long = 0xFFF2F4F0L,
+    val cornerDp: Int = 18
+)
+
+data class AppTheme(
+    val id: String,
+    val displayName: String,
+    val subtitle: String,
+    val isLight: Boolean,
+    val background: Color,
+    val surface: Color,
+    val surfaceStrong: Color,
+    val border: Color,
+    val onBackground: Color,
+    val onBackgroundMuted: Color,
+    val onCard: Color,
+    val onCardMuted: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val pillBg: Color,
+    val pillText: Color,
+    val editBadgeBg: Color,
+    val editBadgeColor: Color,
+    val grainAlpha: Float,
+    val topoAlpha: Float,
+    val showDaisies: Boolean = false,
+    val floatingLeftEditBadge: Boolean = false,
+    val cardCornerDp: Int = 18
+)
+
+fun CustomThemeConfig.toAppTheme(): AppTheme {
+    val bg = Color(backgroundHex)
+    val surf = Color(surfaceHex)
+    val acc = Color(accentHex)
+    val txt = Color(textHex)
+    val bgLight = bg.luminance() > 0.5f
+    val accLight = acc.luminance() > 0.52f
+    val onAcc = if (accLight) Color(0xFF141B12) else Color(0xFFFFFFFF)
+    val borderCol = if (bgLight) Color(0x26000000) else Color(0x29FFFFFF)
+    return AppTheme(
+        id = "custom-theme",
+        displayName = "Custom Theme",
+        subtitle = "Personal Style",
+        isLight = bgLight,
+        background = bg,
+        surface = surf.copy(alpha = 0.88f),
+        surfaceStrong = surf,
+        border = borderCol,
+        onBackground = txt,
+        onBackgroundMuted = txt.copy(alpha = 0.72f),
+        onCard = txt,
+        onCardMuted = txt.copy(alpha = 0.72f),
+        accent = acc,
+        onAccent = onAcc,
+        pillBg = Color(0xFF7A1E1F),
+        pillText = Color(0xFFFFFFFF),
+        editBadgeBg = acc.copy(alpha = 0.22f),
+        editBadgeColor = txt,
+        grainAlpha = 0f,
+        topoAlpha = 0.08f,
+        showDaisies = false,
+        floatingLeftEditBadge = false,
+        cardCornerDp = cornerDp.coerceIn(10, 26)
+    )
+}
 
 enum class AppThemeStyle(
     val id: String,
@@ -239,6 +315,32 @@ enum class AppThemeStyle(
         topoAlpha = 0.04f
     );
 
+    fun toAppTheme(): AppTheme = AppTheme(
+        id = id,
+        displayName = displayName,
+        subtitle = subtitle,
+        isLight = isLight,
+        background = background,
+        surface = surface,
+        surfaceStrong = surfaceStrong,
+        border = border,
+        onBackground = onBackground,
+        onBackgroundMuted = onBackgroundMuted,
+        onCard = onCard,
+        onCardMuted = onCardMuted,
+        accent = accent,
+        onAccent = onAccent,
+        pillBg = pillBg,
+        pillText = pillText,
+        editBadgeBg = editBadgeBg,
+        editBadgeColor = editBadgeColor,
+        grainAlpha = grainAlpha,
+        topoAlpha = topoAlpha,
+        showDaisies = showDaisies,
+        floatingLeftEditBadge = floatingLeftEditBadge,
+        cardCornerDp = cardCornerDp
+    )
+
     companion object {
         fun fromId(id: String?): AppThemeStyle =
             entries.firstOrNull { it.id == id } ?: MIDNIGHT_TEAL
@@ -247,14 +349,48 @@ enum class AppThemeStyle(
 
 class ThemePreferenceStore(private val context: Context) {
     private val themeKey = stringPreferencesKey("selected_theme_id")
+    private val customThemeKey = stringPreferencesKey("custom_theme_json_v1")
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    val selectedTheme: Flow<AppThemeStyle> = context.remindrDataStore.data.map { prefs ->
-        AppThemeStyle.fromId(prefs[themeKey])
+    val customThemeConfig: Flow<CustomThemeConfig> = context.remindrDataStore.data.map { prefs ->
+        val raw = prefs[customThemeKey]
+        if (raw.isNullOrBlank()) {
+            CustomThemeConfig()
+        } else {
+            runCatching { json.decodeFromString<CustomThemeConfig>(raw) }
+                .getOrElse { CustomThemeConfig() }
+        }
+    }
+
+    val selectedTheme: Flow<AppTheme> = context.remindrDataStore.data.map { prefs ->
+        val customRaw = prefs[customThemeKey]
+        val custom = if (!customRaw.isNullOrBlank()) {
+            runCatching { json.decodeFromString<CustomThemeConfig>(customRaw) }.getOrNull()
+        } else null
+
+        if (custom != null && custom.enabled) {
+            custom.toAppTheme()
+        } else {
+            AppThemeStyle.fromId(prefs[themeKey]).toAppTheme()
+        }
     }
 
     suspend fun saveTheme(style: AppThemeStyle) {
         context.remindrDataStore.edit { prefs ->
             prefs[themeKey] = style.id
+            val customRaw = prefs[customThemeKey]
+            if (!customRaw.isNullOrBlank()) {
+                val existing = runCatching { json.decodeFromString<CustomThemeConfig>(customRaw) }.getOrNull()
+                if (existing != null && existing.enabled) {
+                    prefs[customThemeKey] = json.encodeToString(existing.copy(enabled = false))
+                }
+            }
+        }
+    }
+
+    suspend fun saveCustomTheme(config: CustomThemeConfig) {
+        context.remindrDataStore.edit { prefs ->
+            prefs[customThemeKey] = json.encodeToString(config.copy(enabled = true))
         }
     }
 }
