@@ -1,7 +1,6 @@
 <resources>
-    <style name="Theme.NeonSnake" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0B1020</item>
-        <item name="android:statusBarColor">#0B1020</item>
-        <item name="android:navigationBarColor">#0B1020</item>
+    <style name="Theme.Remindr" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

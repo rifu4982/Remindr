@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NeonSnake"
+rootProject.name = "Remindr"
 include(":app")
