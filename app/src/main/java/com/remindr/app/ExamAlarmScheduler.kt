@@ -20,6 +20,7 @@ object ExamAlarmScheduler {
         room: String,
         notes: String,
         msg: String,
+        soundId: String = "phone_alarm",
         persist: Boolean = true
     ): Boolean {
         val safeTrigger = if (triggerAtMillis <= System.currentTimeMillis()) {
@@ -34,6 +35,7 @@ object ExamAlarmScheduler {
             putExtra("room", room)
             putExtra("notes", notes)
             putExtra("msg", msg)
+            putExtra("sound_id", soundId)
         }
 
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -68,7 +70,7 @@ object ExamAlarmScheduler {
         }
 
         if (persist) {
-            saveAlarmRecord(context, alarmId, safeTrigger, title, room, notes, msg)
+            saveAlarmRecord(context, alarmId, safeTrigger, title, room, notes, msg, soundId)
         }
         return true
     }
@@ -105,6 +107,7 @@ object ExamAlarmScheduler {
                         room = obj.optString("room", ""),
                         notes = obj.optString("notes", ""),
                         msg = obj.optString("msg", "Exam time eshe gese!"),
+                        soundId = obj.optString("soundId", "phone_alarm"),
                         persist = false
                     )
                     kept.put(obj)
@@ -122,7 +125,8 @@ object ExamAlarmScheduler {
         title: String,
         room: String,
         notes: String,
-        msg: String
+        msg: String,
+        soundId: String
     ) {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val raw = sp.getString(KEY_ALARMS, "[]") ?: "[]"
@@ -140,6 +144,7 @@ object ExamAlarmScheduler {
                 put("room", room)
                 put("notes", notes)
                 put("msg", msg)
+                put("soundId", soundId)
             }
             updated.put(item)
             sp.edit().putString(KEY_ALARMS, updated.toString()).apply()

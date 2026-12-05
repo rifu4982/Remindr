@@ -10,7 +10,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -29,11 +28,11 @@ class ExamAlarmActivity : Activity() {
     private var mediaPlayer: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var alarmId: Int = 7001
+    private var soundId: String = "phone_alarm"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Show over lock screen & wake display like a real mobile alarm
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -54,6 +53,7 @@ class ExamAlarmActivity : Activity() {
         val room = intent.getStringExtra("room") ?: ""
         val notes = intent.getStringExtra("notes") ?: ""
         val msg = intent.getStringExtra("msg") ?: "Exam time eshe gese! Preparation check koro."
+        soundId = intent.getStringExtra("sound_id") ?: "phone_alarm"
 
         setContentView(buildAlarmUi(title, room, notes, msg))
         startAlarmSoundAndVibration()
@@ -114,8 +114,7 @@ class ExamAlarmActivity : Activity() {
         root.addView(titleView)
 
         val subView = TextView(this).apply {
-            text = if (room.isNotBlank()) "📍 $room
-$msg" else msg
+            text = if (room.isNotBlank()) "📍 $room\n$msg" else msg
             textSize = 14f
             setTextColor(Color.parseColor("#E5E7EB"))
             gravity = Gravity.CENTER
@@ -191,7 +190,8 @@ $msg" else msg
                     title = title,
                     room = room,
                     notes = notes,
-                    msg = msg
+                    msg = msg,
+                    soundId = soundId
                 )
                 Toast.makeText(this@ExamAlarmActivity, "Snoozed for 10 minutes", Toast.LENGTH_SHORT).show()
                 finish()
@@ -227,9 +227,7 @@ $msg" else msg
 
     private fun startAlarmSoundAndVibration() {
         try {
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val uri = ExamAlarmReceiver.resolveSoundUri(this, soundId)
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()

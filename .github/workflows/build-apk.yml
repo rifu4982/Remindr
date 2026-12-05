@@ -32,20 +32,20 @@ jobs:
 
       - name: Prepare Release Files
         run: |
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Remindr-v3.0.0.apk
-          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Remindr-v3.0.0-playstore.aab
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Remindr-v3.3.0.apk
+          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Remindr-v3.3.0-playstore.aab
 
       - name: Upload Remindr APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Remindr-v3-APK
-          path: app/build/outputs/apk/release/Remindr-v3.0.0.apk
+          path: app/build/outputs/apk/release/Remindr-v3.3.0.apk
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Remindr-v3-PlayStore-AAB
-          path: app/build/outputs/bundle/release/Remindr-v3.0.0-playstore.aab
+          path: app/build/outputs/bundle/release/Remindr-v3.3.0-playstore.aab
 
       - name: Publish GitHub Release
         env:
@@ -54,10 +54,10 @@ jobs:
           VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
           VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -n 1)
           TAG="v${VERSION_NAME}"
-          APK="app/build/outputs/apk/release/Remindr-v3.0.0.apk"
-          AAB="app/build/outputs/bundle/release/Remindr-v3.0.0-playstore.aab"
+          APK="app/build/outputs/apk/release/Remindr-v3.3.0.apk"
+          AAB="app/build/outputs/bundle/release/Remindr-v3.3.0-playstore.aab"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" "$AAB" --clobber
           else
-            gh release create "$TAG" "$APK" "$AAB"               --title "Remindr ${TAG}"               --notes "Remindr ${TAG} (build ${VERSION_CODE}) — Amar Hisab style UI & animations, Pinned Exam Notes, flexible reminder times, and real full-screen mobile alarm notifications."               --latest
+            gh release create "$TAG" "$APK" "$AAB"               --title "Remindr ${TAG}"               --notes "Remindr ${TAG} (build ${VERSION_CODE}) — Remindr v3.3.0 — 8 Direct Background Wallpapers + Gallery Upload, 12 Solid Color Themes + Custom Color, Animated Bell Alarm Hub, Clean Circular Update Checker, Gmail Vault, and Real Full-Screen Mobile Alarms."               --latest
           fi

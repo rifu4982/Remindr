@@ -11,8 +11,8 @@ android {
         applicationId = "com.remindr.app"
         minSdk = 23
         targetSdk = 34
-        versionCode = 11
-        versionName = "3.0.0"
+        versionCode = 14
+        versionName = "3.3.0"
     }
 
     signingConfigs {

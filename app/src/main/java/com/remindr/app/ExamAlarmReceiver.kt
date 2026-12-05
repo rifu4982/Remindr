@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 
 class ExamAlarmReceiver : BroadcastReceiver() {
@@ -19,12 +20,28 @@ class ExamAlarmReceiver : BroadcastReceiver() {
         val room = intent.getStringExtra("room") ?: ""
         val notes = intent.getStringExtra("notes") ?: ""
         val msg = intent.getStringExtra("msg") ?: "Exam time eshe gese! Preparation check koro."
+        val soundId = intent.getStringExtra("sound_id") ?: "phone_alarm"
 
-        showAlarmNotificationAndPopup(context, alarmId, title, room, notes, msg)
+        showAlarmNotificationAndPopup(context, alarmId, title, room, notes, msg, soundId)
     }
 
     companion object {
-        const val CHANNEL_ID = "remindr_exam_alarm_v1"
+        fun resolveSoundUri(context: Context, soundId: String): Uri {
+            val rawRes = when (soundId) {
+                "urgent_bell" -> R.raw.sound_urgent_bell
+                "soft_chime" -> R.raw.sound_soft_chime
+                "digital_beep" -> R.raw.sound_digital_beep
+                "radar_pulse" -> R.raw.sound_radar_pulse
+                "zen_gong" -> R.raw.sound_zen_gong
+                else -> 0
+            }
+            if (rawRes != 0) {
+                return Uri.parse("android.resource://${context.packageName}/$rawRes")
+            }
+            return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        }
 
         fun showAlarmNotificationAndPopup(
             context: Context,
@@ -32,20 +49,21 @@ class ExamAlarmReceiver : BroadcastReceiver() {
             title: String,
             room: String,
             notes: String,
-            msg: String
+            msg: String,
+            soundId: String = "phone_alarm"
         ) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val chId = "remindr_exam_alarm_$soundId"
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val alarmSound = resolveSoundUri(context, soundId)
                 val attrs = AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
                 val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    "Exam Alarm Alerts",
+                    chId,
+                    "Exam Alarm ($soundId)",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = "Full-screen alarm-style alerts for pinned exams"
@@ -75,6 +93,7 @@ class ExamAlarmReceiver : BroadcastReceiver() {
                 putExtra("room", room)
                 putExtra("notes", notes)
                 putExtra("msg", msg)
+                putExtra("sound_id", soundId)
             }
             val fullScreenPi = PendingIntent.getActivity(context, alarmId, alarmScreenIntent, piFlags)
 
@@ -85,6 +104,7 @@ class ExamAlarmReceiver : BroadcastReceiver() {
                 putExtra("room", room)
                 putExtra("notes", notes)
                 putExtra("msg", msg)
+                putExtra("sound_id", soundId)
             }
             val snoozePi = PendingIntent.getBroadcast(context, alarmId + 10000, snoozeIntent, piFlags)
 
@@ -95,9 +115,10 @@ class ExamAlarmReceiver : BroadcastReceiver() {
             val dismissPi = PendingIntent.getBroadcast(context, alarmId + 20000, dismissIntent, piFlags)
 
             val bodyText = if (room.isNotBlank()) "$msg · $room" else msg
+            val bigText = if (notes.isNotBlank()) "$bodyText\n\n$notes" else bodyText
 
             val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(context, CHANNEL_ID)
+                Notification.Builder(context, chId)
             } else {
                 @Suppress("DEPRECATION")
                 Notification.Builder(context)
@@ -107,9 +128,7 @@ class ExamAlarmReceiver : BroadcastReceiver() {
                 .setSmallIcon(R.drawable.ic_notification_mountain)
                 .setContentTitle("🚨 $title")
                 .setContentText(bodyText)
-                .setStyle(Notification.BigTextStyle().bigText(if (notes.isNotBlank()) "$bodyText
-
-$notes" else bodyText))
+                .setStyle(Notification.BigTextStyle().bigText(bigText))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
@@ -130,7 +149,6 @@ $notes" else bodyText))
 
             nm.notify(alarmId, builder.build())
 
-            // Launch full-screen alarm screen immediately when allowed
             try {
                 context.startActivity(alarmScreenIntent)
             } catch (_: Exception) {
