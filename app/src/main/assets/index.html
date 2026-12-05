@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sage-olive">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Remindr — Amar Hisab Style + Exam Notes, Pin &amp; Pop-Up Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root, [data-theme="sage-olive"] {
+    --bg: #6E866A;
+    --surface: #5F775B;
+    --surface-strong: #7D9579;
+    --card-inner: rgba(27, 48, 34, 0.22);
+    --border: rgba(255, 255, 255, 0.22);
+    --text: #FAFDF9;
+    --text-muted: #DCE8DA;
+    --accent: #1B3022;
+    --on-accent: #F7FBF6;
+    --dock-bg: #243828;
+    --dock-border: rgba(255, 255, 255, 0.16);
+    --pin-bg: #1B3022;
+    --pin-text: #FDE68A;
+    --urgent-bg: #991B1B;
+    --urgent-text: #FFFFFF;
+    --sheet-bg: #FFFFFF;
+    --sheet-text: #141B14;
+    --sheet-muted: #526152;
+    --sheet-input: #F2F6F1;
+    --sheet-border: #D5E0D3;
+    --spring: cubic-bezier(0.22, 1.3, 0.36, 1);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme="taupe-amoled"] {
+    --bg: #000000;
+    --surface: #AA997F;
+    --surface-strong: #B9A88E;
+    --card-inner: rgba(29, 24, 17, 0.12);
+    --border: rgba(255, 255, 255, 0.22);
+    --text: #1D1811;
+    --text-muted: rgba(29, 24, 17, 0.75);
+    --header-text: #FFFFFF;
+    --header-muted: rgba(255, 255, 255, 0.68);
+    --accent: #D9C5A9;
+    --on-accent: #1D1811;
+    --dock-bg: #1B1713;
+    --dock-border: rgba(217, 197, 169, 0.28);
+    --pin-bg: #2B2318;
+    --pin-text: #F8D07A;
+  }
+
+  [data-theme="crimson-velvet"] {
+    --bg: #4A1018;
+    --surface: #5E1721;
+    --surface-strong: #73202B;
+    --card-inner: rgba(0, 0, 0, 0.22);
+    --border: rgba(255, 224, 200, 0.2);
+    --text: #FFF7F2;
+    --text-muted: rgba(255, 234, 222, 0.78);
+    --accent: #DFCAA8;
+    --on-accent: #2A0D10;
+    --dock-bg: #2C090E;
+    --dock-border: rgba(223, 202, 168, 0.24);
+    --pin-bg: #2C090E;
+    --pin-text: #FDE68A;
+  }
+
+  [data-theme="midnight-teal"] {
+    --bg: #04252E;
+    --surface: #0A3440;
+    --surface-strong: #114352;
+    --card-inner: rgba(0, 0, 0, 0.24);
+    --border: rgba(94, 234, 212, 0.22);
+    --text: #F0FAFA;
+    --text-muted: rgba(240, 250, 250, 0.72);
+    --accent: #2DD4BF;
+    --on-accent: #022026;
+    --dock-bg: #02181F;
+    --dock-border: rgba(45, 212, 191, 0.26);
+    --pin-bg: #02181F;
+    --pin-text: #FDE68A;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0B0E0C;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 8px 24px;
+  }
+
+  /* Top Interactive Demo Bar */
+  .demo-bar {
+    width: 100%;
+    max-width: 420px;
+    background: #151B16;
+    border: 1px solid rgba(169, 186, 142, 0.28);
+    border-radius: 16px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .demo-btn {
+    flex: 1;
+    min-width: 96px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: #F2F7F0;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 8px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.16s var(--spring);
+  }
+  .demo-btn:active { transform: scale3d(0.93, 0.93, 1); }
+  .demo-btn.alert-btn { background: #DC2626; border-color: #EF4444; color: #FFFFFF; }
+  .demo-btn.timer-btn { background: rgba(245, 194, 107, 0.18); border-color: rgba(245, 194, 107, 0.45); color: #FDE68A; }
+
+  /* Phone Viewport */
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 785px;
+    background: var(--bg);
+    border-radius: 34px;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+  }
+  .phone-frame.ringing {
+    animation: phoneShake 0.42s ease-in-out infinite;
+  }
+  @keyframes phoneShake {
+    0%, 100% { transform: translate3d(0,0,0); }
+    25% { transform: translate3d(-3px,0,0) rotate(-0.3deg); }
+    75% { transform: translate3d(3px,0,0) rotate(0.3deg); }
+  }
+
+  /* ===== AMAR HISAB STYLE SPLASH INTRO ANIMATION ===== */
+  .splash-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 140;
+    background: #FFFFFF;
+    color: #0F172A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
+  }
+  .splash-screen.hide {
+    opacity: 0;
+    transform: scale3d(1.06, 1.06, 1);
+    pointer-events: none;
+  }
+  .splash-badge {
+    width: 96px;
+    height: 76px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 18px 36px rgba(16, 185, 129, 0.34);
+    animation: ytBadgePop 0.65s var(--spring) both;
+  }
+  .splash-glyph {
+    animation: ytGlyphPop 0.72s var(--spring) 0.12s both;
+  }
+  .splash-brand {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    animation: pageIn 0.55s var(--ease) 0.18s both;
+  }
+  .splash-brand span { color: #059669; }
+  .splash-sub {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    color: #64748B;
+    text-transform: uppercase;
+    margin-top: -8px;
+    animation: pageIn 0.55s var(--ease) 0.25s both;
+  }
+  .splash-bar {
+    width: 150px;
+    height: 5px;
+    border-radius: 99px;
+    background: #E2E8F0;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .splash-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #059669, #10B981, #EF4444);
+    transition: width 1.05s var(--ease);
+  }
+
+  @keyframes ytBadgePop {
+    0% { opacity: 0; transform: scale3d(0.35, 0.35, 1); }
+    65% { opacity: 1; transform: scale3d(1.08, 1.08, 1); }
+    100% { opacity: 1; transform: scale3d(1, 1, 1); }
+  }
+  @keyframes ytGlyphPop {
+    0% { opacity: 0; transform: scale3d(0.2, 0.2, 1); }
+    70% { opacity: 1; transform: scale3d(1.14, 1.14, 1); }
+    100% { opacity: 1; transform: scale3d(1, 1, 1); }
+  }
+
+  /* ===== AMAR HISAB STYLE COHESIVE SIDE DRAWER ===== */
+  .drawer-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: var(--bg);
+    padding: 46px 20px 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--header-text, var(--text));
+  }
+  .drawer-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .drawer-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 2.5px solid #4ADE80;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 220px;
+  }
+  .drawer-item {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--header-text, var(--text));
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.16s var(--spring), background 0.16s ease;
+  }
+  .drawer-item:active { transform: scale3d(0.95, 0.95, 1); }
+
+  /* Main App Shell (Pure GPU transform drawer slide — Amar Hisab 120Hz style) */
+  .app-shell {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    transform-origin: center right;
+    will-change: transform;
+    transition: transform 0.34s var(--ease), border-radius 0.34s var(--ease);
+    box-shadow: -14px 0 38px rgba(0, 0, 0, 0.45);
+  }
+  .app-shell.drawer-open {
+    transform: translate3d(232px, 0, 0) scale3d(0.84, 0.84, 1);
+    border-radius: 28px;
+    overflow: hidden;
+  }
+  .drawer-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    cursor: pointer;
+  }
+  .app-shell.drawer-open .drawer-scrim { display: block; }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--header-text, var(--text));
+    opacity: 0.92;
+    user-select: none;
+  }
+
+  /* Android Heads-Up Notification Banner */
+  .heads-up {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 110;
+    background: #181C20;
+    color: #FFFFFF;
+    border: 1px solid rgba(248, 113, 113, 0.52);
+    border-radius: 20px;
+    padding: 12px 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.62);
+    transform: translate3d(0, -145%, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.36s var(--spring), opacity 0.25s ease;
+  }
+  .heads-up.show {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .hu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #9CA3AF;
+    margin-bottom: 4px;
+  }
+  .hu-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    color: #FCA5A5;
+  }
+  .hu-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #EF4444;
+    animation: pulseDot 1s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale3d(1,1,1); opacity: 1; }
+    50% { transform: scale3d(1.45,1.45,1); opacity: 0.5; }
+  }
+  .hu-title { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
+  .hu-body { font-size: 12px; color: #D1D5DB; margin: 0 0 9px; line-height: 1.35; }
+  .hu-actions { display: flex; gap: 8px; }
+  .hu-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .hu-btn.open { background: #DC2626; color: #FFFFFF; }
+  .hu-btn.snooze { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+
+  /* ===== AMAR HISAB STYLE 3-LINE PROFILE HEADER ===== */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 10px;
+    color: var(--header-text, var(--text));
+  }
+  .profile-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .green-ring-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 2.5px solid #4ADE80;
+    font-size: 17px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s var(--spring);
+  }
+  .green-ring-avatar:active { transform: scale3d(0.9, 0.9, 1); }
+  .h-name { font-size: 11px; font-weight: 700; opacity: 0.85; line-height: 1.1; }
+  .h-title { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.15; }
+  .h-email { font-size: 11px; font-weight: 600; color: var(--header-muted, var(--text-muted)); line-height: 1.15; }
+
+  .frameless-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .f-ico-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--header-text, var(--text));
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    border-radius: 12px;
+    transition: transform 0.16s var(--spring), background 0.16s ease;
+  }
+  .f-ico-btn:active { transform: scale3d(0.86, 0.86, 1); background: rgba(255,255,255,0.12); }
+  .bell-badge {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #EF4444;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* Live 5s Countdown Strip */
+  .countdown-strip {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 8px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: rgba(220, 38, 38, 0.22);
+    border: 1px solid rgba(248, 113, 113, 0.5);
+    color: #FEE2E2;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .countdown-strip.active { display: flex; animation: pageIn 0.25s var(--ease); }
+  .cancel-cd {
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* ===== GPU PAGE SWITCHING (AMAR HISAB ZERO-LAG ENGINE) ===== */
+  .pages-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 16px 140px;
+  }
+  .page {
+    display: none;
+  }
+  .page.active-page {
+    display: block;
+    animation: pageIn 0.28s var(--ease) both;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /* Hero Spotlight Card */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: var(--pin-bg);
+    color: var(--pin-text);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 9px;
+  }
+  .hero-title { margin: 0 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+  .hero-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .mini-stat {
+    background: var(--card-inner);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .mini-stat .k { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; opacity: 0.8; text-transform: uppercase; }
+  .mini-stat .v { font-size: 22px; font-weight: 900; margin-top: 2px; line-height: 1.1; }
+
+  /* Glossy Category Cards (Amar Hisab cat-card shine + pop) */
+  .cat-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+    margin-bottom: 6px;
+  }
+  .cat-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.2s var(--spring), background 0.2s ease;
+  }
+  .cat-card:active { transform: scale3d(0.92, 0.92, 1); }
+  .cat-card.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+    transform: translate3d(0, -2px, 0);
+  }
+  .cat-card.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Section Header */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--header-muted, var(--text-muted));
+    margin: 10px 2px 8px;
+  }
+
+  /* Exam Note Card with Spring Tap */
+  .exam-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: transform 0.2s var(--spring);
+  }
+  .exam-card.pinned-card {
+    border-color: rgba(253, 230, 138, 0.45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+  .badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--card-inner);
+    color: var(--text);
+  }
+  .badge.pin { background: var(--pin-bg); color: var(--pin-text); }
+  .badge.urg { background: var(--urgent-bg); color: var(--urgent-text); }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+
+  .pin-btn {
+    border: 1px solid var(--border);
+    background: var(--card-inner);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.16s var(--spring);
+  }
+  .pin-btn:active { transform: scale3d(0.9, 0.9, 1); }
+  .pin-btn.active { background: var(--pin-bg); color: var(--pin-text); border-color: transparent; }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 7px 0 8px;
+  }
+  .note-box {
+    background: var(--card-inner);
+    border-radius: 13px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    white-space: pre-line;
+    margin-bottom: 9px;
+    cursor: pointer;
+  }
+  .rem-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .rem-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 10px;
+  }
+  .rem-chip button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    padding: 0 2px;
+    opacity: 0.8;
+  }
+  .no-rem { font-size: 11.5px; color: var(--text-muted); font-style: italic; margin-bottom: 10px; }
+
+  .card-actions { display: flex; gap: 6px; }
+  .act-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--card-inner);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 6px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.16s var(--spring);
+  }
+  .act-btn:active { transform: scale3d(0.93, 0.93, 1); }
+  .act-btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .act-btn.alert { background: var(--urgent-bg); color: #FFFFFF; border-color: transparent; }
+
+  /* ===== AMAR HISAB GLOSSY SHINING FAB ===== */
+  .fab-khoroc {
+    position: absolute;
+    right: 16px;
+    bottom: 84px;
+    z-index: 24;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 13px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+    transition: transform 0.18s var(--spring);
+  }
+  .fab-khoroc:active { transform: scale3d(0.92, 0.92, 1); }
+  .fab-khoroc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.34) 50%, transparent 75%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  @keyframes fabShine {
+    0%, 55% { transform: translateX(-140%) skewX(-20deg); }
+    100% { transform: translateX(170%) skewX(-20deg); }
+  }
+
+  /* ===== AMAR HISAB DEEP 4-TAB FLOATING PILL BOTTOM DOCK ===== */
+  .pill-dock {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    gap: 4px;
+    padding: 6px 7px;
+    border-radius: 999px;
+    background: var(--dock-bg);
+    border: 1px solid var(--dock-border);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+  }
+  .dock-btn {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    padding: 7px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.18s var(--spring), background 0.22s ease, color 0.22s ease;
+  }
+  .dock-btn:active { transform: scale3d(0.9, 0.9, 1); }
+  .dock-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+  }
+  .dock-btn.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.28) 50%, transparent 78%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  .dock-ico { font-size: 16px; line-height: 1; }
+
+  /* Fiery Glowing Menu Badge (Exact Amar Hisab ☰ Menu style) */
+  .fiery-wrap {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #FF9900, #EA580C);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 900;
+    z-index: 1;
+    box-shadow: 0 0 12px rgba(255, 115, 0, 0.65);
+  }
+  .mb-fire-aura {
+    position: absolute;
+    inset: -4px;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(255, 140, 0, 0.72), rgba(239, 68, 68, 0.42) 55%, transparent 100%);
+    z-index: -1;
+    animation: mbAuraFlicker 0.95s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes mbAuraFlicker {
+    0%, 100% { transform: scale3d(1, 1, 1); opacity: 0.85; }
+    50% { transform: scale3d(1.16, 1.16, 1); opacity: 0.45; }
+  }
+
+  /* Universal Crisp White Sheets (Amar Hisab White-Sheet Contrast Lock) */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.56);
+    display: none;
+    align-items: flex-end;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-height: 86%;
+    overflow-y: auto;
+    background: var(--sheet-bg);
+    color: var(--sheet-text);
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    padding: 18px 18px 24px;
+    animation: sheetUp 0.28s var(--ease);
+  }
+  @keyframes sheetUp {
+    from { transform: translate3d(0, 100%, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+  .sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .sheet-top h2 { margin: 0; font-size: 18px; font-weight: 900; color: #141B14; }
+  .close-pill {
+    border: 1px solid #CBD5C9;
+    background: #F1F5F0;
+    color: #1B3022;
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .field { margin-bottom: 11px; }
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #4B5B4B;
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #D1DDD0;
+    background: #F6F9F5;
+    color: #141B14;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+  }
+  .field textarea { min-height: 82px; resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: #F2F6F1;
+    border: 1px solid #D1DDD0;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #141B14;
+  }
+  .check-row input { width: 18px; height: 18px; accent-color: #1B3022; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .preset-btn {
+    border: 1px solid #D1DDD0;
+    background: #F6F9F5;
+    color: #141B14;
+    border-radius: 13px;
+    padding: 10px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+  }
+  .preset-btn span { display: block; font-size: 10.5px; font-weight: 600; color: #5A6B5A; margin-top: 2px; }
+  .submit-btn {
+    width: 100%;
+    border: none;
+    background: #1B3022;
+    color: #FFFFFF;
+    padding: 12px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .danger-btn {
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid #FECACA;
+    background: #FEF2F2;
+    color: #B91C1C;
+    padding: 10px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .theme-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid #D5E0D3;
+    background: #F6F9F5;
+    color: #141B14;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  /* Full-Screen Mobile Exam Pop-Up Alert */
+  .alarm-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 120;
+    background: radial-gradient(circle at 50% 24%, rgba(220, 38, 38, 0.42), rgba(10, 14, 11, 0.97) 66%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    text-align: center;
+    color: #FFFFFF;
+  }
+  .alarm-modal.open { display: flex; animation: pageIn 0.26s var(--ease); }
+  .alarm-icon {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #DC2626;
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    margin-bottom: 16px;
+    animation: alarmPulse 1.25s infinite;
+  }
+  @keyframes alarmPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.78); }
+    70% { box-shadow: 0 0 0 26px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  .alarm-kicker { font-size: 11px; font-weight: 900; letter-spacing: 1.6px; color: #FCA5A5; margin-bottom: 6px; }
+  .alarm-title { font-size: 22px; font-weight: 900; margin: 0 0 6px; }
+  .alarm-meta { font-size: 13px; color: #E5E7EB; margin: 0 0 14px; }
+  .alarm-notes {
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+  .alarm-notes strong { display: block; font-size: 10.5px; letter-spacing: 0.7px; color: #FDE68A; margin-bottom: 4px; text-transform: uppercase; }
+  .alarm-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .alarm-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .alarm-btn.ok { background: #4ADE80; color: #052E16; }
+  .alarm-btn.snooze { background: rgba(255,255,255,0.16); color: #FFFFFF; }
+  .alarm-btn.open-note { background: rgba(253, 230, 138, 0.22); color: #FDE68A; border: 1px solid rgba(253, 230, 138, 0.42); }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 86px;
+    z-index: 130;
+    background: #141B14;
+    color: #FAFDF9;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  .empty-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 18px;
+    text-align: center;
+  }
+  .empty-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .empty-card p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+  /* Native Android Full-Screen Mobile Overrides */
+  body { padding: 0 !important; background: var(--bg) !important; display: block !important; overflow: hidden !important; }
+  .demo-bar { display: none !important; }
+  .phone-frame {
+    max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .status-bar { display: none !important; }
+  .top-header { padding-top: max(12px, env(safe-area-inset-top)) !important; }
+  .hero-test-row { display: flex; gap: 7px; margin-top: 10px; }
+  .hero-test-btn {
+    flex: 1; border: none; border-radius: 12px; padding: 8px 10px;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .hero-test-btn.alarm { background: #DC2626; color: #FFFFFF; }
+  .hero-test-btn.timer { background: var(--accent); color: var(--on-accent); }
+
+</style>
+</head>
+<body>
+
+  <!-- Demo Control Strip (Keep Test Exam Popup + 5s Timer + Intro Replay) -->
+  <div class="demo-bar">
+    <button class="demo-btn alert-btn" id="btnTestPopup">🚨 Test Exam Popup</button>
+    <button class="demo-btn timer-btn" id="btnFiveSec">⚡ 5s Live Timer</button>
+    <button class="demo-btn" id="btnReplayIntro">✨ Replay Intro</button>
+  </div>
+
+  <!-- Phone Frame -->
+  <div class="phone-frame" id="phoneFrame">
+
+    <!-- Amar Hisab Style Splash Intro -->
+    <div class="splash-screen" id="splashScreen">
+      <div class="splash-badge">
+        <svg class="splash-glyph" width="38" height="38" viewBox="0 0 24 24" fill="none">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm6.5-6v-5a6.5 6.5 0 1 0-13 0v5L3.5 18v1h17v-1l-2-2Z" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="splash-brand">Remind<span>r</span></div>
+      <div class="splash-sub">EXAM NOTES &amp; ALERT TRACKER</div>
+      <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+    </div>
+
+    <!-- Cohesive Solid Side Drawer (Amar Hisab 120Hz Style) -->
+    <div class="drawer-layer">
+      <div>
+        <div class="drawer-profile">
+          <div class="drawer-avatar">R</div>
+          <div>
+            <div style="font-size:16px;font-weight:900;">Rifat</div>
+            <div style="font-size:11.5px;opacity:0.8;">rifattest03@gmail.com</div>
+          </div>
+        </div>
+        <div class="drawer-nav">
+          <button type="button" class="drawer-item" id="drHome">🏠 Home &amp; Pinned</button>
+          <button type="button" class="drawer-item" id="drNotes">📌 All Exam Notes</button>
+          <button type="button" class="drawer-item" id="drTheme">🎨 Switch Theme</button>
+          <button type="button" class="drawer-item" id="drPopup">🚨 Test Exam Popup</button>
+          <button type="button" class="drawer-item" id="drSound">🔊 Toggle Alert Sound</button>
+          <button type="button" class="drawer-item" id="drReset">↺ Reset Sample Exams</button>
+        </div>
+      </div>
+      <div style="font-size:11px;opacity:0.75;font-weight:700;">Remindr v3.0 · Amar Hisab UI Engine</div>
+    </div>
+
+    <!-- Main Sliding App Shell -->
+    <div class="app-shell" id="appShell">
+      <div class="drawer-scrim" id="drawerScrim"></div>
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span id="clockText">6:50</span>
+        <div style="display:flex;gap:6px;font-size:11px;">
+          <span>⏰</span><span>5G</span><span>🔋 67%</span>
+        </div>
+      </div>
+
+      <!-- Android Heads-Up Notification Banner -->
+      <div class="heads-up" id="headsUp" role="alert">
+        <div class="hu-row">
+          <span class="hu-brand"><span class="hu-dot"></span> Remindr · Exam Time Alert</span>
+          <span>now</span>
+        </div>
+        <div class="hu-title" id="huTitle">🚨 Exam Time Eshe Gese!</div>
+        <div class="hu-body" id="huBody">Database Systems Final starts soon</div>
+        <div class="hu-actions">
+          <button class="hu-btn open" id="huOpenFull">Open Popup</button>
+          <button class="hu-btn snooze" id="huSnooze">Snooze 10m</button>
+        </div>
+      </div>
+
+      <!-- Amar Hisab Style 3-Line Modern Profile Header -->
+      <div class="top-header">
+        <div class="profile-left">
+          <button type="button" class="green-ring-avatar" id="openDrawerAvatar" title="Open Menu">R</button>
+          <div>
+            <div class="h-name">Rifat</div>
+            <div class="h-title">Remindr</div>
+            <div class="h-email">rifattest03@gmail.com</div>
+          </div>
+        </div>
+        <div class="frameless-icons">
+          <button type="button" class="f-ico-btn" id="openThemeBtn" title="Themes">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9"/>
+              <circle cx="9.2" cy="9.8" r="1.6" fill="#F87171"/>
+              <circle cx="14.8" cy="9.8" r="1.6" fill="#60A5FA"/>
+              <circle cx="12" cy="14.6" r="1.6" fill="#FBBF24"/>
+            </svg>
+          </button>
+          <button type="button" class="f-ico-btn" id="topCalBtn" title="Exam Schedule">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4.5" width="18" height="16.5" rx="4" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M8 2.8v3M16 2.8v3M3 9.2h18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <text x="12" y="17.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" id="calDayNum">5</text>
+            </svg>
+          </button>
+          <button type="button" class="f-ico-btn" id="topBellBtn" title="Test Exam Popup">
+            <span class="bell-badge"></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm6.5-6v-5a6.5 6.5 0 1 0-13 0v5L3.5 18v1h17v-1l-2-2Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live 5s Countdown Strip -->
+      <div class="countdown-strip" id="countdownStrip">
+        <span id="countdownText">⏳ Exam alert firing in 5s...</span>
+        <button type="button" class="cancel-cd" id="cancelCountdownBtn">Cancel</button>
+      </div>
+
+      <!-- GPU-Switched Pages -->
+      <div class="pages-wrap">
+        <!-- Page 0: Home (Pinned Spotlight + Upcoming Exams) -->
+        <div class="page active-page" id="page0">
+          <div class="hero-card" id="heroCard"></div>
+          <div class="cat-strip" id="catStrip">
+            <button type="button" class="cat-card active" data-cat="All">All</button>
+            <button type="button" class="cat-card" data-cat="Pinned">📌 Pinned</button>
+            <button type="button" class="cat-card" data-cat="Exam"><span class="dot" style="background:#EF4444"></span>Exam</button>
+            <button type="button" class="cat-card" data-cat="Quiz"><span class="dot" style="background:#A855F7"></span>Quiz</button>
+            <button type="button" class="cat-card" data-cat="Presentation"><span class="dot" style="background:#38BDF8"></span>Presentation</button>
+          </div>
+          <div id="homeFeed"></div>
+        </div>
+
+        <!-- Page 1: Pinned & Saved Exam Notes -->
+        <div class="page" id="page1">
+          <div class="sec-head"><span>📌 Pinned &amp; All Exam Notes</span><span id="notesCount">0</span></div>
+          <div id="notesFeed"></div>
+        </div>
+
+        <!-- Page 2: Schedule & Completed -->
+        <div class="page" id="page2">
+          <div class="sec-head"><span>📅 Upcoming Timeline &amp; Alerts</span><span id="schedCount">0</span></div>
+          <div id="schedFeed"></div>
+        </div>
+      </div>
+
+      <!-- Glossy Shining FAB (Amar Hisab style) -->
+      <button type="button" class="fab-khoroc" id="fabAdd">＋ Add Exam</button>
+
+      <!-- Deep 4-Tab Floating Pill Bottom Dock (Amar Hisab style) -->
+      <nav class="pill-dock" aria-label="Primary Navigation">
+        <button type="button" class="dock-btn active" data-page="0">
+          <span class="dock-ico">🏠</span><span>Home</span>
+        </button>
+        <button type="button" class="dock-btn" data-page="1">
+          <span class="dock-ico">📌</span><span>Notes</span>
+        </button>
+        <button type="button" class="dock-btn" data-page="2">
+          <span class="dock-ico">📅</span><span>Schedule</span>
+        </button>
+        <button type="button" class="dock-btn" id="dockMenuBtn">
+          <span class="fiery-wrap"><span class="mb-fire-aura"></span>☰</span>
+          <span>Menu</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sheet 1: Add / Edit Exam Note -->
+    <div class="backdrop" id="examSheet">
+      <div class="sheet">
+        <div class="sheet-top">
+          <h2 id="examSheetHeading">Add Exam Note</h2>
+          <button type="button" class="close-pill" id="closeExamSheet">Close</button>
+        </div>
+        <form id="examForm">
+          <input type="hidden" id="fId" />
+          <div class="field">
+            <label for="fTitle">Course / Exam Title *</label>
+            <input type="text" id="fTitle" placeholder="e.g., CSE-301 Database Systems Final" required />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fCat">Category</label>
+              <select id="fCat">
+                <option value="Exam">Exam</option>
+                <option value="Quiz">Quiz</option>
+                <option value="Presentation">Presentation</option>
+                <option value="Assignment">Assignment</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fRoom">Room / Seat</label>
+              <input type="text" id="fRoom" placeholder="Room 304 · Seat A-12" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fDate">Exam Date *</label>
+              <input type="date" id="fDate" required />
+            </div>
+            <div class="field">
+              <label for="fTime">Exam Time *</label>
+              <input type="time" id="fTime" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="fNotes">Exam Notes / Syllabus</label>
+            <textarea id="fNotes" placeholder="• Chapters 3, 4, 5&#10;• Bring admit card &amp; calculator"></textarea>
+          </div>
+          <label class="check-row">
+            <span>📌 Pin this exam note to top</span>
+            <input type="checkbox" id="fPinned" checked />
+          </label>
+          <button type="submit" class="submit-btn">Save Exam Note</button>
+          <button type="button" class="danger-btn" id="deleteExamBtn" style="display:none;">Delete Exam Note</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sheet 2: Add Reminder Time Anytime -->
+    <div class="backdrop" id="remSheet">
+      <div class="sheet">
+        <div class="sheet-top">
+          <div>
+            <h2>⏰ Add Exam Reminder Time</h2>
+            <div style="font-size:12px;color:#526152;margin-top:2px;" id="remTargetName"></div>
+          </div>
+          <button type="button" class="close-pill" id="closeRemSheet">Close</button>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:#526152;margin-bottom:7px;">QUICK PRESETS</div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="1440">🌙 1 Day Before<span>Night-before prep</span></button>
+          <button type="button" class="preset-btn" data-preset="180">☕ 3 Hours Before<span>Final revision</span></button>
+          <button type="button" class="preset-btn" data-preset="60">🎒 1 Hour Before<span>Leave for hall</span></button>
+          <button type="button" class="preset-btn" data-preset="15">🚨 15 Min Before<span>Seat &amp; admit check</span></button>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:#526152;margin-bottom:7px;">OR SET ANY CUSTOM TIME</div>
+        <form id="remForm">
+          <div class="grid-2">
+            <div class="field"><label for="rDate">Date</label><input type="date" id="rDate" required /></div>
+            <div class="field"><label for="rTime">Time</label><input type="time" id="rTime" required /></div>
+          </div>
+          <div class="field">
+            <label for="rMsg">Pop-Up Message</label>
+            <input type="text" id="rMsg" placeholder="Exam time eshe gese! Admit card &amp; pen nao." />
+          </div>
+          <button type="submit" class="submit-btn">🔔 Save Reminder Time</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sheet 3: Theme Picker -->
+    <div class="backdrop" id="themeSheet">
+      <div class="sheet">
+        <div class="sheet-top">
+          <h2>🎨 Amar Hisab Style Themes</h2>
+          <button type="button" class="close-pill" id="closeThemeSheet">Close</button>
+        </div>
+        <button type="button" class="theme-opt" data-pick-theme="sage-olive"><span>🌿 Sage Olive (Main Theme)</span><span>Select</span></button>
+        <button type="button" class="theme-opt" data-pick-theme="taupe-amoled"><span>🤎 Taupe AMOLED</span><span>Select</span></button>
+        <button type="button" class="theme-opt" data-pick-theme="crimson-velvet"><span>🍷 Crimson Velvet</span><span>Select</span></button>
+        <button type="button" class="theme-opt" data-pick-theme="midnight-teal"><span>🌊 Midnight Teal</span><span>Select</span></button>
+      </div>
+    </div>
+
+    <!-- Full-Screen Mobile Exam Pop-Up Alert -->
+    <div class="alarm-modal" id="alarmModal" role="dialog" aria-modal="true">
+      <div class="alarm-icon">⏰</div>
+      <div class="alarm-kicker">EXAM TIME REMINDER</div>
+      <h2 class="alarm-title" id="alTitle">Database Systems Final</h2>
+      <p class="alarm-meta" id="alMeta">Exam · Room 304 · 10:00 AM</p>
+      <div class="alarm-notes">
+        <strong>📌 Pinned Exam Note</strong>
+        <span id="alNotes"></span>
+      </div>
+      <div class="alarm-actions">
+        <button type="button" class="alarm-btn ok" id="alDismiss">✅ I'm Ready (Dismiss)</button>
+        <button type="button" class="alarm-btn snooze" id="alSnooze">⏱️ Snooze 10 Minutes</button>
+        <button type="button" class="alarm-btn open-note" id="alViewNote">📝 Open Full Exam Note</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function() {
+  const KEY = "remindr_ah_style_v3_demo";
+
+  function dayISO(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function defaultData() {
+    const d1 = dayISO(1);
+    const d2 = dayISO(3);
+    const d3 = dayISO(5);
+    return [
+      {
+        id: "ex-1",
+        title: "Database Systems Final",
+        category: "Exam",
+        room: "Room 304 · Seat A-12",
+        date: d1,
+        time: "10:00",
+        notes: "• Normalization (1NF–BCNF), SQL Joins & Transactions\n• Bring Admit Card, ID & Scientific Calculator",
+        pinned: true,
+        reminders: [
+          { id: "r1", date: d1, time: "09:00", msg: "Exam hall-e jaoar somoy hoye gese! Admit card & pen nao." },
+          { id: "r2", date: dayISO(0), time: "21:30", msg: "Kal Database Systems Final — quick revision complete koro!" }
+        ]
+      },
+      {
+        id: "ex-2",
+        title: "Discrete Math Quiz 3",
+        category: "Quiz",
+        room: "Academic Bldg 2 · Room 208",
+        date: d2,
+        time: "14:30",
+        notes: "• Graph Theory, Trees & Recurrence Relations\n• Revise lecture slides 7 & 8",
+        pinned: true,
+        reminders: [
+          { id: "r3", date: d2, time: "13:30", msg: "Discrete Math Quiz in 1 hour — Room 208!" }
+        ]
+      },
+      {
+        id: "ex-3",
+        title: "OS Project Presentation",
+        category: "Presentation",
+        room: "CSE Lab 2",
+        date: d3,
+        time: "11:00",
+        notes: "• CPU Scheduling demo slides + printed report\n• Keep USB backup ready",
+        pinned: false,
+        reminders: []
+      }
+    ];
+  }
+
+  let state = {
+    items: [],
+    page: 0,
+    cat: "All",
+    soundOn: true,
+    remTargetId: null,
+    alarmExamId: null
+  };
+
+  let cdTimer = null;
+  let beepLoop = null;
+  let toastTimer = null;
+  let audioCtx = null;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) { state.items = parsed; return; }
+      }
+    } catch (_) {}
+    state.items = defaultData();
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state.items)); } catch (_) {}
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  function playSplash() {
+    const sp = document.getElementById("splashScreen");
+    const fill = document.getElementById("splashFill");
+    sp.classList.remove("hide");
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        fill.style.transition = "width 1.05s cubic-bezier(0.22, 1, 0.36, 1)";
+        fill.style.width = "100%";
+      });
+    });
+    setTimeout(() => sp.classList.add("hide"), 1250);
+  }
+
+  function chime() {
+    if (!state.soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [880, 1174.66, 1318.51].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const t = audioCtx.currentTime + i * 0.12;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.15, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    } catch (_) {}
+  }
+
+  function fmtDT(dateStr, timeStr) {
+    if (!dateStr) return "";
+    const d = new Date(dateStr + "T" + (timeStr || "09:00"));
+    if (isNaN(d.getTime())) return dateStr + " " + (timeStr || "");
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function countdownText(dateStr, timeStr) {
+    const d = new Date(dateStr + "T" + (timeStr || "09:00"));
+    if (isNaN(d.getTime())) return "Scheduled";
+    const diff = d.getTime() - Date.now();
+    if (diff <= 0) return "Exam Time!";
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return "In " + mins + "m";
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return "In " + hrs + "h " + (mins % 60) + "m";
+    return "In " + Math.floor(hrs / 24) + "d " + (hrs % 24) + "h";
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function goPage(idx) {
+    state.page = idx;
+    document.getElementById("appShell").classList.remove("drawer-open");
+    document.querySelectorAll(".page").forEach((p, i) => p.classList.toggle("active-page", i === idx));
+    document.querySelectorAll(".dock-btn[data-page]").forEach(b => {
+      b.classList.toggle("active", parseInt(b.getAttribute("data-page"), 10) === idx);
+    });
+    render();
+  }
+
+  function toggleDrawer(force) {
+    const shell = document.getElementById("appShell");
+    if (typeof force === "boolean") shell.classList.toggle("drawer-open", force);
+    else shell.classList.toggle("drawer-open");
+  }
+
+  function renderCard(item) {
+    const rems = item.reminders || [];
+    const remHtml = rems.length
+      ? `<div class="rem-chips">${rems.map(r => `
+          <span class="rem-chip">
+            🔔 ${esc(fmtDT(r.date, r.time))}
+            <button type="button" data-del-rem="${item.id}::${r.id}" title="Remove">×</button>
+          </span>`).join("")}</div>`
+      : `<div class="no-rem">No reminder time set yet — tap "+ Reminder" anytime</div>`;
+
+    return `
+      <div class="exam-card ${item.pinned ? "pinned-card" : ""}">
+        <div class="card-top">
+          <div>
+            <div class="badges">
+              ${item.pinned ? `<span class="badge pin">📌 PINNED</span>` : ""}
+              <span class="badge">${esc(item.category)}</span>
+              <span class="badge urg">⏳ ${esc(countdownText(item.date, item.time))}</span>
+            </div>
+            <h3 class="card-title" data-edit="${item.id}">${esc(item.title)}</h3>
+          </div>
+          <button type="button" class="pin-btn ${item.pinned ? "active" : ""}" data-pin="${item.id}">
+            ${item.pinned ? "📌 Pinned" : "Pin"}
+          </button>
+        </div>
+        <div class="card-meta">
+          <span>📅 ${esc(fmtDT(item.date, item.time))}</span>
+          ${item.room ? `<span>📍 ${esc(item.room)}</span>` : ""}
+        </div>
+        ${item.notes ? `<div class="note-box" data-edit="${item.id}">${esc(item.notes)}</div>` : ""}
+        ${remHtml}
+        <div class="card-actions">
+          <button type="button" class="act-btn primary" data-open-rem="${item.id}">⏰ + Reminder</button>
+          <button type="button" class="act-btn alert" data-ring="${item.id}">🚨 Popup</button>
+          <button type="button" class="act-btn" data-edit="${item.id}">✏️ Edit</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const pinnedList = state.items.filter(x => x.pinned);
+    const totalRems = state.items.reduce((s, x) => s + (x.reminders ? x.reminders.length : 0), 0);
+    const spotlight = pinnedList[0] || state.items[0];
+
+    // Hero Card
+    const hero = document.getElementById("heroCard");
+    if (spotlight) {
+      hero.innerHTML = `
+        <div class="hero-pill">${spotlight.pinned ? "📌 PINNED EXAM" : "⏳ NEXT EXAM"} · ${esc(countdownText(spotlight.date, spotlight.time))}</div>
+        <h2 class="hero-title">${esc(spotlight.title)}</h2>
+        <p class="hero-sub">📅 ${esc(fmtDT(spotlight.date, spotlight.time))}${spotlight.room ? " · 📍 " + esc(spotlight.room) : ""}</p>
+        <div class="hero-stats">
+          <div class="mini-stat"><div class="k">Pinned Exams</div><div class="v">${pinnedList.length}</div></div>
+          <div class="mini-stat"><div class="k">Active Alerts</div><div class="v">${totalRems}</div></div>
+        </div>
+      `;
+    } else {
+      hero.innerHTML = `
+        <div class="hero-pill">● ALL CAUGHT UP</div>
+        <h2 class="hero-title">No pending exams.</h2>
+        <p class="hero-sub">Tap + Add Exam below to pin an exam note &amp; schedule alerts anytime.</p>
+      `;
+    }
+
+    // Home Feed (Filtered)
+    const filtered = state.items.filter(x => {
+      if (state.cat === "Pinned") return x.pinned;
+      if (state.cat !== "All") return x.category === state.cat;
+      return true;
+    });
+    const homeBox = document.getElementById("homeFeed");
+    if (!filtered.length) {
+      homeBox.innerHTML = `<div class="empty-card"><h3>No matching exams</h3><p>Tap ＋ Add Exam to save a new exam note.</p></div>`;
+    } else {
+      const p = filtered.filter(x => x.pinned);
+      const o = filtered.filter(x => !x.pinned);
+      let h = "";
+      if (p.length) h += `<div class="sec-head"><span>📌 Pinned Exams</span><span>${p.length}</span></div>` + p.map(renderCard).join("");
+      if (o.length) h += `<div class="sec-head"><span>📝 Other Exams</span><span>${o.length}</span></div>` + o.map(renderCard).join("");
+      homeBox.innerHTML = h;
+    }
+
+    // Notes Page
+    document.getElementById("notesCount").textContent = String(state.items.length);
+    const sortedNotes = [...state.items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    document.getElementById("notesFeed").innerHTML = sortedNotes.length
+      ? sortedNotes.map(renderCard).join("")
+      : `<div class="empty-card"><h3>No exam notes yet</h3><p>Add your syllabus &amp; room details as pinned notes.</p></div>`;
+
+    // Schedule Page (Chronological)
+    const byDate = [...state.items].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    document.getElementById("schedCount").textContent = `${totalRems} alerts`;
+    document.getElementById("schedFeed").innerHTML = byDate.length
+      ? byDate.map(renderCard).join("")
+      : `<div class="empty-card"><h3>Schedule is clear</h3><p>Add an exam to see its countdown &amp; reminders here.</p></div>`;
+  }
+
+  function triggerPopup(examId) {
+    const ex = state.items.find(x => x.id === examId) || state.items.find(x => x.pinned) || state.items[0];
+    if (!ex) { toast("Add an exam note first!"); return; }
+    state.alarmExamId = ex.id;
+    const msg = (ex.reminders && ex.reminders[0] && ex.reminders[0].msg)
+      ? ex.reminders[0].msg
+      : "Exam time eshe gese! Preparation check kore ber hoye poro.";
+
+    document.getElementById("huTitle").textContent = "🚨 " + ex.title;
+    document.getElementById("huBody").textContent = msg + (ex.room ? " · " + ex.room : "");
+    document.getElementById("headsUp").classList.add("show");
+
+    document.getElementById("alTitle").textContent = ex.title;
+    document.getElementById("alMeta").textContent =
+      `${ex.category} · ${fmtDT(ex.date, ex.time)}` + (ex.room ? " · " + ex.room : "");
+    document.getElementById("alNotes").textContent = ex.notes || msg;
+
+    chime();
+    document.getElementById("phoneFrame").classList.add("ringing");
+    clearInterval(beepLoop);
+    beepLoop = setInterval(chime, 2200);
+
+    setTimeout(() => document.getElementById("alarmModal").classList.add("open"), 600);
+  }
+
+  function stopAlerts() {
+    clearInterval(beepLoop);
+    beepLoop = null;
+    document.getElementById("phoneFrame").classList.remove("ringing");
+    document.getElementById("headsUp").classList.remove("show");
+    document.getElementById("alarmModal").classList.remove("open");
+  }
+
+  function openExamModal(id) {
+    const del = document.getElementById("deleteExamBtn");
+    if (id) {
+      const ex = state.items.find(x => x.id === id);
+      if (!ex) return;
+      document.getElementById("examSheetHeading").textContent = "Edit Exam Note";
+      document.getElementById("fId").value = ex.id;
+      document.getElementById("fTitle").value = ex.title;
+      document.getElementById("fCat").value = ex.category;
+      document.getElementById("fRoom").value = ex.room || "";
+      document.getElementById("fDate").value = ex.date;
+      document.getElementById("fTime").value = ex.time;
+      document.getElementById("fNotes").value = ex.notes || "";
+      document.getElementById("fPinned").checked = !!ex.pinned;
+      del.style.display = "block";
+    } else {
+      document.getElementById("examSheetHeading").textContent = "Add Exam Note";
+      document.getElementById("fId").value = "";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fCat").value = "Exam";
+      document.getElementById("fRoom").value = "";
+      document.getElementById("fDate").value = dayISO(2);
+      document.getElementById("fTime").value = "10:00";
+      document.getElementById("fNotes").value = "";
+      document.getElementById("fPinned").checked = true;
+      del.style.display = "none";
+    }
+    document.getElementById("examSheet").classList.add("open");
+  }
+
+  function openRemModal(id) {
+    const ex = state.items.find(x => x.id === id);
+    if (!ex) return;
+    state.remTargetId = ex.id;
+    document.getElementById("remTargetName").textContent = `${ex.title} (${fmtDT(ex.date, ex.time)})`;
+    document.getElementById("rDate").value = ex.date;
+    document.getElementById("rTime").value = ex.time;
+    document.getElementById("rMsg").value = `${ex.title} exam time eshe gese! Admit card & pen nao.`;
+    document.getElementById("remSheet").classList.add("open");
+  }
+
+  function addReminder(dateStr, timeStr, msg) {
+    const ex = state.items.find(x => x.id === state.remTargetId);
+    if (!ex) return;
+    if (!Array.isArray(ex.reminders)) ex.reminders = [];
+    ex.reminders.push({ id: "r" + Date.now(), date: dateStr, time: timeStr, msg: msg || "Exam time!" });
+    save(); render();
+    document.getElementById("remSheet").classList.remove("open");
+    toast(`🔔 Reminder added for ${fmtDT(dateStr, timeStr)}`);
+  }
+
+  /* Delegated Card Clicks */
+  document.querySelector(".pages-wrap").addEventListener("click", (e) => {
+    const delRem = e.target.closest("[data-del-rem]");
+    if (delRem) {
+      const [exId, rId] = delRem.getAttribute("data-del-rem").split("::");
+      const ex = state.items.find(x => x.id === exId);
+      if (ex) { ex.reminders = (ex.reminders || []).filter(r => r.id !== rId); save(); render(); toast("Reminder removed"); }
+      return;
+    }
+    const pinBtn = e.target.closest("[data-pin]");
+    if (pinBtn) {
+      const ex = state.items.find(x => x.id === pinBtn.getAttribute("data-pin"));
+      if (ex) { ex.pinned = !ex.pinned; save(); render(); toast(ex.pinned ? "📌 Pinned to top!" : "Unpinned exam"); }
+      return;
+    }
+    const remBtn = e.target.closest("[data-open-rem]");
+    if (remBtn) { openRemModal(remBtn.getAttribute("data-open-rem")); return; }
+
+    const ringBtn = e.target.closest("[data-ring]");
+    if (ringBtn) { triggerPopup(ringBtn.getAttribute("data-ring")); return; }
+
+    const editEl = e.target.closest("[data-edit]");
+    if (editEl) { openExamModal(editEl.getAttribute("data-edit")); }
+  });
+
+  /* Dock, Drawer & Header Wiring */
+  document.querySelectorAll(".dock-btn[data-page]").forEach(btn => {
+    btn.addEventListener("click", () => goPage(parseInt(btn.getAttribute("data-page"), 10)));
+  });
+  document.getElementById("dockMenuBtn").addEventListener("click", () => toggleDrawer());
+  document.getElementById("openDrawerAvatar").addEventListener("click", () => toggleDrawer());
+  document.getElementById("drawerScrim").addEventListener("click", () => toggleDrawer(false));
+
+  document.getElementById("drHome").addEventListener("click", () => goPage(0));
+  document.getElementById("drNotes").addEventListener("click", () => goPage(1));
+  document.getElementById("drTheme").addEventListener("click", () => { toggleDrawer(false); document.getElementById("themeSheet").classList.add("open"); });
+  document.getElementById("drPopup").addEventListener("click", () => { toggleDrawer(false); triggerPopup(null); });
+  document.getElementById("drSound").addEventListener("click", () => { state.soundOn = !state.soundOn; toast(state.soundOn ? "🔊 Sound ON" : "🔇 Sound OFF"); });
+  document.getElementById("drReset").addEventListener("click", () => { toggleDrawer(false); stopAlerts(); state.items = defaultData(); save(); render(); toast("↺ Sample exams restored"); });
+
+  document.getElementById("catStrip").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    state.cat = b.getAttribute("data-cat");
+    document.querySelectorAll("#catStrip .cat-card").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    render();
+  });
+
+  document.getElementById("openThemeBtn").addEventListener("click", () => document.getElementById("themeSheet").classList.add("open"));
+  document.getElementById("closeThemeSheet").addEventListener("click", () => document.getElementById("themeSheet").classList.remove("open"));
+  document.getElementById("topCalBtn").addEventListener("click", () => goPage(2));
+  document.getElementById("topBellBtn").addEventListener("click", () => triggerPopup(null));
+
+  document.querySelectorAll("[data-pick-theme]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.documentElement.setAttribute("data-theme", btn.getAttribute("data-pick-theme"));
+      document.getElementById("themeSheet").classList.remove("open");
+      toast("🎨 Theme applied");
+    });
+  });
+
+  document.getElementById("fabAdd").addEventListener("click", () => openExamModal(null));
+  document.getElementById("closeExamSheet").addEventListener("click", () => document.getElementById("examSheet").classList.remove("open"));
+  document.getElementById("closeRemSheet").addEventListener("click", () => document.getElementById("remSheet").classList.remove("open"));
+
+  document.getElementById("examForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("fId").value;
+    const data = {
+      title: document.getElementById("fTitle").value.trim(),
+      category: document.getElementById("fCat").value,
+      room: document.getElementById("fRoom").value.trim(),
+      date: document.getElementById("fDate").value,
+      time: document.getElementById("fTime").value,
+      notes: document.getElementById("fNotes").value.trim(),
+      pinned: document.getElementById("fPinned").checked
+    };
+    if (!data.title) return;
+    if (id) {
+      const i = state.items.findIndex(x => x.id === id);
+      if (i >= 0) state.items[i] = Object.assign({}, state.items[i], data);
+      toast("✅ Exam note updated");
+    } else {
+      state.items.unshift(Object.assign({ id: "ex-" + Date.now(), reminders: [] }, data));
+      toast(data.pinned ? "📌 Exam note saved & pinned!" : "✅ Exam note saved!");
+    }
+    save(); render();
+    document.getElementById("examSheet").classList.remove("open");
+  });
+
+  document.getElementById("deleteExamBtn").addEventListener("click", () => {
+    const id = document.getElementById("fId").value;
+    state.items = state.items.filter(x => x.id !== id);
+    save(); render();
+    document.getElementById("examSheet").classList.remove("open");
+    toast("🗑️ Exam note deleted");
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mins = parseInt(btn.getAttribute("data-preset"), 10);
+      const ex = state.items.find(x => x.id === state.remTargetId);
+      if (!ex) return;
+      const dt = new Date(new Date(ex.date + "T" + (ex.time || "09:00")).getTime() - mins * 60000);
+      const ds = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+      const ts = `${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+      addReminder(ds, ts, `${ex.title} exam time coming up!`);
+    });
+  });
+
+  document.getElementById("remForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addReminder(document.getElementById("rDate").value, document.getElementById("rTime").value, document.getElementById("rMsg").value.trim());
+  });
+
+  /* Alert & Top Demo Buttons */
+  document.getElementById("btnTestPopup").addEventListener("click", () => triggerPopup(null));
+  document.getElementById("btnReplayIntro").addEventListener("click", () => playSplash());
+  document.getElementById("huOpenFull").addEventListener("click", () => document.getElementById("alarmModal").classList.add("open"));
+  document.getElementById("huSnooze").addEventListener("click", () => { stopAlerts(); toast("⏱️ Snoozed 10 minutes"); });
+  document.getElementById("alDismiss").addEventListener("click", () => { stopAlerts(); toast("✅ Best of luck for your exam!"); });
+  document.getElementById("alSnooze").addEventListener("click", () => { stopAlerts(); toast("⏱️ Snoozed 10 minutes"); });
+  document.getElementById("alViewNote").addEventListener("click", () => {
+    const id = state.alarmExamId;
+    stopAlerts();
+    if (id) openExamModal(id);
+  });
+
+  document.getElementById("btnFiveSec").addEventListener("click", () => {
+    clearInterval(cdTimer);
+    let left = 5;
+    const strip = document.getElementById("countdownStrip");
+    const txt = document.getElementById("countdownText");
+    strip.classList.add("active");
+    txt.textContent = `⏳ Exam alert firing in ${left}s...`;
+    cdTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(cdTimer);
+        strip.classList.remove("active");
+        triggerPopup(null);
+      } else {
+        txt.textContent = `⏳ Exam alert firing in ${left}s...`;
+      }
+    }, 1000);
+  });
+
+  document.getElementById("cancelCountdownBtn").addEventListener("click", () => {
+    clearInterval(cdTimer);
+    document.getElementById("countdownStrip").classList.remove("active");
+    toast("Countdown cancelled");
+  });
+
+  function initClock() {
+    const n = new Date();
+    document.getElementById("clockText").textContent = (n.getHours() % 12 || 12) + ":" + String(n.getMinutes()).padStart(2, "0");
+    document.getElementById("calDayNum").textContent = String(n.getDate());
+  }
+
+  load();
+  initClock();
+  setInterval(initClock, 15000);
+  render();
+  playSplash();
+
+  /* ===== NATIVE ANDROID ALARM BRIDGE INTEGRATION ===== */
+  function hashAlarmId(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+    return (Math.abs(h) % 80000) + 1000;
+  }
+
+  function scheduleNativeForReminder(ex, rem) {
+    if (!window.RemindrBridge) return;
+    try {
+      const dt = new Date(rem.date + "T" + (rem.time || "09:00"));
+      if (!isNaN(dt.getTime())) {
+        window.RemindrBridge.scheduleExamAlarm(
+          hashAlarmId(rem.id),
+          dt.getTime(),
+          ex.title || "Exam Reminder",
+          ex.room || "",
+          ex.notes || "",
+          rem.msg || "Exam time eshe gese!"
+        );
+      }
+    } catch (_) {}
+  }
+
+  // Patch addReminder & triggerPopup to also invoke real Android Alarm Engine
+  const _origAddRem = addReminder;
+  addReminder = function(dateStr, timeStr, msg) {
+    _origAddRem(dateStr, timeStr, msg);
+    const ex = state.items.find(x => x.id === state.remTargetId);
+    if (ex && ex.reminders && ex.reminders.length) {
+      scheduleNativeForReminder(ex, ex.reminders[ex.reminders.length - 1]);
+    }
+  };
+
+  const _origTrigger = triggerPopup;
+  triggerPopup = function(examId) {
+    const ex = state.items.find(x => x.id === examId) || state.items.find(x => x.pinned) || state.items[0];
+    if (window.RemindrBridge && ex) {
+      const msg = (ex.reminders && ex.reminders[0] && ex.reminders[0].msg)
+        ? ex.reminders[0].msg
+        : "Exam time eshe gese! Preparation check kore ber hoye poro.";
+      window.RemindrBridge.triggerTestAlarmNow(ex.title || "Exam", ex.room || "", ex.notes || "", msg);
+      return;
+    }
+    _origTrigger(examId);
+  };
+
+  // Add Quick Mobile Alarm & 5s Alarm buttons inside Hero Card on render
+  const _origRender = render;
+  render = function() {
+    _origRender();
+    const hero = document.getElementById("heroCard");
+    if (hero && !hero.querySelector(".hero-test-row")) {
+      const row = document.createElement("div");
+      row.className = "hero-test-row";
+      row.innerHTML = '<button type="button" class="hero-test-btn alarm" id="heroAlarmNow">🚨 Test Alarm</button>' +
+                      '<button type="button" class="hero-test-btn timer" id="heroAlarm5s">⚡ 5s Alarm Test</button>';
+      hero.appendChild(row);
+      row.querySelector("#heroAlarmNow").addEventListener("click", function() { triggerPopup(null); });
+      row.querySelector("#heroAlarm5s").addEventListener("click", function() {
+        const ex = state.items.find(x => x.pinned) || state.items[0];
+        if (!ex) { toast("Add an exam note first!"); return; }
+        const msg = (ex.reminders && ex.reminders[0] && ex.reminders[0].msg) || "Exam time eshe gese!";
+        if (window.RemindrBridge) {
+          window.RemindrBridge.scheduleFiveSecAlarm(ex.title, ex.room || "", ex.notes || "", msg);
+          toast("⚡ Real Android Alarm set for 5 seconds! Minimize or lock screen to test!");
+        } else {
+          document.getElementById("btnFiveSec").click();
+        }
+      });
+    }
+  };
+
+  // Handle Android hardware Back button smoothly
+  window.handleAndroidBack = function() {
+    const modals = ["examSheet", "remSheet", "themeSheet"];
+    for (const id of modals) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains("open")) { el.classList.remove("open"); return "handled"; }
+    }
+    const shell = document.getElementById("appShell");
+    if (shell && shell.classList.contains("drawer-open")) { toggleDrawer(false); return "handled"; }
+    if (state.page !== 0) { goPage(0); return "handled"; }
+    return "exit";
+  };
+
+  render();
+
+})();
+</script>
+</body>
+</html>
