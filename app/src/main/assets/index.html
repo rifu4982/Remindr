@@ -223,9 +223,7 @@
   .app-shell.has-wallpaper .empty-card,
   .app-shell.has-wallpaper .seg-wrap,
   .app-shell.has-wallpaper .search-box {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    background: color-mix(in srgb, var(--surface) 74%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
   }
   .wp-section-title { margin: 0 0 8px; font-size: 12.5px; font-weight: 900; color: #1B3022; display: flex; align-items: center; justify-content: space-between; }
   .wp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -337,12 +335,6 @@
   }
   .update-logo-btn svg {
     position: relative; z-index: 1;
-    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
-    animation: dlFloat 2.4s ease-in-out infinite;
-  }
-  @keyframes dlFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(1.6px); }
   }
   @keyframes updateShine {
     0%, 42% { transform: translateX(-145%) skewX(-22deg); }
@@ -373,7 +365,7 @@
   .cancel-cd { border: none; background: rgba(255,255,255,0.2); color: #FFFFFF; border-radius: 8px; padding: 4px 10px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
 
   /* Pages Container */
-  .pages-wrap { flex: 1; overflow-y: auto; padding: 2px 16px 144px; }
+  .pages-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 2px 16px 168px; }
   .page { display: none; }
   .page.active-page { display: block; animation: pageIn 0.26s var(--ease) both; }
   @keyframes pageIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -463,7 +455,7 @@
   /* Exam Card */
   .exam-card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 20px; padding: 14px; margin-bottom: 10px;
+    border-radius: 20px; padding: 14px; margin-bottom: 10px; contain: layout style paint;
   }
   .exam-card.pinned-card { border-color: rgba(253, 230, 138, 0.48); box-shadow: 0 8px 24px rgba(0,0,0,0.16); }
   .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -472,27 +464,21 @@
   .badge.pin { background: var(--pin-bg); color: var(--pin-text); }
   .badge.urg { background: var(--urgent-bg); color: var(--urgent-text); }
   .badge.cat-red {
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; contain: paint;
     background: linear-gradient(135deg, #DC2626, #991B1B);
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
-    animation: catRedPulse 2.2s ease-in-out infinite;
   }
   .badge.cat-red::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
-    transform: translateX(-140%) skewX(-20deg);
-    animation: catBadgeShine 2.6s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes catRedPulse {
-    0%, 100% { box-shadow: 0 2px 8px rgba(220, 38, 38, 0.42); transform: scale(1); }
-    50% { box-shadow: 0 3px 14px rgba(239, 68, 68, 0.78); transform: scale(1.04); }
+    background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.48) 50%, transparent 78%);
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+    animation: catBadgeShine 3.2s linear infinite;
+    will-change: transform; pointer-events: none;
   }
   @keyframes catBadgeShine {
-    0%, 45% { transform: translateX(-140%) skewX(-20deg); }
-    100% { transform: translateX(170%) skewX(-20deg); }
+    0%, 55% { transform: translate3d(-140%, 0, 0) skewX(-20deg); }
+    100% { transform: translate3d(170%, 0, 0) skewX(-20deg); }
   }
   .card-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; cursor: pointer; }
   .pin-btn {
@@ -521,7 +507,7 @@
 
   /* Glossy FAB */
   .fab-khoroc {
-    position: absolute; right: 16px; bottom: 84px; z-index: 24;
+    position: absolute; right: 16px; bottom: 98px; z-index: 24;
     border: none; border-radius: 999px; background: var(--accent); color: var(--on-accent);
     padding: 13px 20px; font-family: inherit; font-size: 14px; font-weight: 800;
     display: inline-flex; align-items: center; gap: 7px; cursor: pointer; overflow: hidden;
@@ -692,7 +678,7 @@
   .empty-card p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
 
   .toast {
-    position: absolute; left: 16px; right: 16px; bottom: 86px; z-index: 145;
+    position: absolute; left: 16px; right: 16px; bottom: 158px; z-index: 145;
     background: #141B14; color: #FAFDF9; border: 1px solid rgba(255,255,255,0.2);
     padding: 10px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; text-align: center;
     opacity: 0; transform: translate3d(0, 12px, 0); pointer-events: none; transition: all 0.2s ease;
@@ -735,7 +721,7 @@
         <button type="button" class="drawer-item" id="drSignOut" style="color:#FCA5A5;">🚪 Sign Out</button>
       </div>
     </div>
-    <div style="font-size:11px;opacity:0.75;font-weight:700;">Remindr v3.4</div>
+    <div style="font-size:11px;opacity:0.75;font-weight:700;">Remindr v3.5</div>
   </div>
 
   <!-- App Shell -->
@@ -1448,6 +1434,7 @@
     reader.onload = () => {
       state.customWallpaper = reader.result;
       state.wallpaperId = "custom";
+      if (typeof saveCustomWp === "function") saveCustomWp();
       applyTheme(); renderThemeSheet();
       document.getElementById("themeSheet").classList.remove("open");
       toast("📷 Custom background image applied!");
@@ -1528,11 +1515,21 @@
 
   /* === Native Android Bridge + ONLY Real Google Account Login + Per-Gmail Vault + GitHub Updater === */
   const APP_VERSION = (window.RemindrBridge && typeof window.RemindrBridge.getAppVersion === "function")
-    ? window.RemindrBridge.getAppVersion() : "3.4.0";
+    ? window.RemindrBridge.getAppVersion() : "3.5.0";
   const GITHUB_API = "https://api.github.com/repos/rifu4982/Remindr/releases/latest";
   let latestReleaseUrl = "https://github.com/rifu4982/Remindr/releases";
 
   function vaultKey(email) { return "remindr_v33_vault_" + email.toLowerCase(); }
+  function customWpKey(email) { return "remindr_v35_wp_" + email.toLowerCase(); }
+
+  function saveCustomWp() {
+    try {
+      const email = state.accountEmail;
+      if (!email) return;
+      if (state.customWallpaper) localStorage.setItem(customWpKey(email), state.customWallpaper);
+      else localStorage.removeItem(customWpKey(email));
+    } catch (_) {}
+  }
 
   function saveVault() {
     try {
@@ -1544,7 +1541,6 @@
         customBg: state.customBg,
         customAccent: state.customAccent,
         wallpaperId: state.wallpaperId,
-        customWallpaper: state.customWallpaper,
         alarmSound: state.alarmSound,
         items: state.items
       }));
@@ -1578,7 +1574,7 @@
           if (d.customBg) state.customBg = d.customBg;
           if (d.customAccent) state.customAccent = d.customAccent;
           state.wallpaperId = (d.wallpaperId && d.wallpaperId !== "wp-taupe") ? d.wallpaperId : null;
-          state.customWallpaper = d.customWallpaper || null;
+          state.customWallpaper = localStorage.getItem(customWpKey(active)) || d.customWallpaper || null;
           if (d.alarmSound) state.alarmSound = d.alarmSound;
           state.items = Array.isArray(d.items) ? d.items : [];
         } else {
@@ -1780,7 +1776,7 @@
   checkGitHubUpdate(false);
 
   requestAnimationFrame(() => { document.getElementById("splashFill").style.width = "100%"; });
-  setTimeout(() => document.getElementById("splashScreen").classList.add("hide"), 1050);
+  setTimeout(() => document.getElementById("splashScreen").classList.add("hide"), 380);
 })();
 </script>
 </body>
