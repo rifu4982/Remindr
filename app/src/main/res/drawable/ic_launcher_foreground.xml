@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Semi-circular clock dial arc behind the mountains -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M33.5,56 A20.5,20.5 0 1,1 74.5,56" />
+
+    <!-- Left & right small arc end arrows -->
+    <path
+        android:fillColor="#F1F3EE"
+        android:pathData="M31.6,54.2 L33.5,58.6 L36.0,54.8 Z" />
+    <path
+        android:fillColor="#F1F3EE"
+        android:pathData="M72.0,54.8 L74.5,58.6 L76.4,54.2 Z" />
+
+    <!-- 5 clock tick marks (12, 10, 11, 1, 2 o'clock) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="butt"
+        android:pathData="M54,35.5 L54,41.2" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M43.8,38.3 L45.6,41.4" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M36.3,45.8 L39.4,47.6" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M64.2,38.3 L62.4,41.4" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F3EE"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M71.7,45.8 L68.6,47.6" />
+
+    <!-- Left mountain main A-ridge + shaded left snow facet -->
+    <path
+        android:fillColor="#F1F3EE"
+        android:pathData="M24.5,73.5 L46.2,41.5 L67.8,73.5 L64.2,73.5 L46.2,46.8 L34.6,64.0 L41.5,56.5 L43.6,60.2 L46.2,54.8 L46.2,62.8 L39.0,73.5 Z" />
+
+    <!-- Right mountain peak + mirrored snow facet -->
+    <path
+        android:fillColor="#F1F3EE"
+        android:pathData="M55.6,52.0 L62.0,41.5 L83.5,73.5 L69.2,73.5 L62.0,62.8 L62.0,54.8 L64.6,60.2 L66.7,56.5 L73.6,64.0 L62.0,46.8 L57.5,54.4 Z" />
+</vector>

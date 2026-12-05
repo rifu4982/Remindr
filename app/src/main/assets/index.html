@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sage-olive">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Remindr v3.1 — Exam Notes &amp; Mobile Alarm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root, [data-theme="sage-olive"] {
+    --bg: #6E866A; --surface: #5F775B; --surface-strong: #7D9579;
+    --card-inner: rgba(27, 48, 34, 0.22); --border: rgba(255, 255, 255, 0.22);
+    --text: #FAFDF9; --text-muted: #DCE8DA;
+    --header-text: #FAFDF9; --header-muted: #DCE8DA;
+    --accent: #1B3022; --on-accent: #F7FBF6;
+    --dock-bg: #243828; --dock-border: rgba(255, 255, 255, 0.16);
+    --pin-bg: #1B3022; --pin-text: #FDE68A;
+    --urgent-bg: #991B1B; --urgent-text: #FFFFFF;
+    --spring: cubic-bezier(0.22, 1.3, 0.36, 1);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="taupe-amoled"] {
+    --bg: #000000; --surface: #AA997F; --surface-strong: #B9A88E;
+    --card-inner: rgba(29, 24, 17, 0.12); --border: rgba(255, 255, 255, 0.22);
+    --text: #1D1811; --text-muted: rgba(29, 24, 17, 0.76);
+    --header-text: #FFFFFF; --header-muted: rgba(255, 255, 255, 0.68);
+    --accent: #D9C5A9; --on-accent: #1D1811;
+    --dock-bg: #1B1713; --dock-border: rgba(217, 197, 169, 0.28);
+    --pin-bg: #2B2318; --pin-text: #F8D07A;
+  }
+  [data-theme="crimson-velvet"] {
+    --bg: #4A1018; --surface: #5E1721; --surface-strong: #73202B;
+    --card-inner: rgba(0, 0, 0, 0.22); --border: rgba(255, 224, 200, 0.2);
+    --text: #FFF7F2; --text-muted: rgba(255, 234, 222, 0.78);
+    --header-text: #FFF7F2; --header-muted: rgba(255, 234, 222, 0.78);
+    --accent: #DFCAA8; --on-accent: #2A0D10;
+    --dock-bg: #2C090E; --dock-border: rgba(223, 202, 168, 0.24);
+    --pin-bg: #2C090E; --pin-text: #FDE68A;
+  }
+  [data-theme="midnight-teal"] {
+    --bg: #04252E; --surface: #0A3440; --surface-strong: #114352;
+    --card-inner: rgba(0, 0, 0, 0.24); --border: rgba(94, 234, 212, 0.22);
+    --text: #F0FAFA; --text-muted: rgba(240, 250, 250, 0.72);
+    --header-text: #F0FAFA; --header-muted: rgba(240, 250, 250, 0.72);
+    --accent: #2DD4BF; --on-accent: #022026;
+    --dock-bg: #02181F; --dock-border: rgba(45, 212, 191, 0.26);
+    --pin-bg: #02181F; --pin-text: #FDE68A;
+  }
+  [data-theme="royal-amethyst"] {
+    --bg: #261642; --surface: #352059; --surface-strong: #442B6E;
+    --card-inner: rgba(0, 0, 0, 0.24); --border: rgba(216, 180, 254, 0.22);
+    --text: #FAF5FF; --text-muted: rgba(243, 232, 255, 0.75);
+    --header-text: #FAF5FF; --header-muted: rgba(243, 232, 255, 0.75);
+    --accent: #D8B4FE; --on-accent: #1E1036;
+    --dock-bg: #170C2B; --dock-border: rgba(216, 180, 254, 0.25);
+    --pin-bg: #170C2B; --pin-text: #FDE68A;
+  }
+  [data-theme="sunset-terracotta"] {
+    --bg: #5C281B; --surface: #703425; --surface-strong: #854231;
+    --card-inner: rgba(0, 0, 0, 0.22); --border: rgba(254, 215, 170, 0.24);
+    --text: #FFF7ED; --text-muted: rgba(255, 237, 213, 0.78);
+    --header-text: #FFF7ED; --header-muted: rgba(255, 237, 213, 0.78);
+    --accent: #FDBA74; --on-accent: #3B150B;
+    --dock-bg: #3B170E; --dock-border: rgba(253, 186, 116, 0.28);
+    --pin-bg: #3B170E; --pin-text: #FDE68A;
+  }
+  [data-theme="obsidian-neon"] {
+    --bg: #090D16; --surface: #131B2E; --surface-strong: #1C2742;
+    --card-inner: rgba(255, 255, 255, 0.06); --border: rgba(56, 189, 248, 0.24);
+    --text: #F0F9FF; --text-muted: rgba(224, 242, 254, 0.72);
+    --header-text: #F0F9FF; --header-muted: rgba(224, 242, 254, 0.72);
+    --accent: #38BDF8; --on-accent: #061826;
+    --dock-bg: #05080F; --dock-border: rgba(56, 189, 248, 0.3);
+    --pin-bg: #082F49; --pin-text: #FDE68A;
+  }
+  [data-theme="rose-quartz"] {
+    --bg: #6D293C; --surface: #82354B; --surface-strong: #96425A;
+    --card-inner: rgba(0, 0, 0, 0.2); --border: rgba(255, 228, 230, 0.24);
+    --text: #FFF5F7; --text-muted: rgba(255, 228, 230, 0.8);
+    --header-text: #FFF5F7; --header-muted: rgba(255, 228, 230, 0.8);
+    --accent: #FFD4DC; --on-accent: #4B1324;
+    --dock-bg: #451524; --dock-border: rgba(255, 212, 220, 0.28);
+    --pin-bg: #451524; --pin-text: #FDE68A;
+  }
+  [data-theme="espresso-mocha"] {
+    --bg: #2B1D14; --surface: #3D2B1F; --surface-strong: #4F392A;
+    --card-inner: rgba(0, 0, 0, 0.24); --border: rgba(231, 200, 160, 0.24);
+    --text: #FBF5EE; --text-muted: rgba(245, 232, 215, 0.75);
+    --header-text: #FBF5EE; --header-muted: rgba(245, 232, 215, 0.75);
+    --accent: #E7C8A0; --on-accent: #24160D;
+    --dock-bg: #1B110B; --dock-border: rgba(231, 200, 160, 0.28);
+    --pin-bg: #1B110B; --pin-text: #FDE68A;
+  }
+  [data-theme="ivory-light"] {
+    --bg: #F3F5F0; --surface: #FFFFFF; --surface-strong: #E7ECE3;
+    --card-inner: rgba(27, 48, 34, 0.07); --border: rgba(27, 48, 34, 0.14);
+    --text: #162218; --text-muted: #516254;
+    --header-text: #162218; --header-muted: #516254;
+    --accent: #1B3022; --on-accent: #FAFDF9;
+    --dock-bg: #1B3022; --dock-border: rgba(27, 48, 34, 0.2);
+    --pin-bg: #1B3022; --pin-text: #FDE68A;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .app-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Splash Intro */
+  .splash-screen {
+    position: absolute; inset: 0; z-index: 150;
+    background: #FFFFFF; color: #0F172A;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  }
+  .splash-screen.hide { opacity: 0; transform: scale3d(1.06, 1.06, 1); pointer-events: none; }
+  .splash-badge {
+    width: 96px; height: 76px; border-radius: 26px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    display: grid; place-items: center;
+    box-shadow: 0 18px 36px rgba(16, 185, 129, 0.34);
+    animation: ytBadgePop 0.65s var(--spring) both;
+  }
+  .splash-brand { font-size: 30px; font-weight: 900; letter-spacing: -0.6px; }
+  .splash-brand span { color: #059669; }
+  .splash-sub { font-size: 11px; font-weight: 800; letter-spacing: 2.2px; color: #64748B; text-transform: uppercase; margin-top: -8px; }
+  .splash-bar { width: 150px; height: 5px; border-radius: 99px; background: #E2E8F0; overflow: hidden; margin-top: 8px; }
+  .splash-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #059669, #10B981, #EF4444); transition: width 1s var(--ease); }
+
+  @keyframes ytBadgePop {
+    0% { opacity: 0; transform: scale3d(0.35, 0.35, 1); }
+    65% { opacity: 1; transform: scale3d(1.08, 1.08, 1); }
+    100% { opacity: 1; transform: scale3d(1, 1, 1); }
+  }
+
+  /* Gmail Welcome Gate */
+  .gmail-gate {
+    position: absolute; inset: 0; z-index: 135;
+    background: var(--bg); color: var(--header-text);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px 22px; text-align: center;
+  }
+  .gmail-gate.open { display: flex; animation: pageIn 0.3s var(--ease); }
+  .gate-card {
+    width: 100%; max-width: 360px;
+    background: #FFFFFF; color: #141B14;
+    border-radius: 26px; padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.32);
+  }
+  .gate-logo {
+    width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 20px;
+    background: linear-gradient(135deg, #10B981, #059669);
+    display: grid; place-items: center; font-size: 28px;
+  }
+  .gate-card h2 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
+  .gate-card p { margin: 0 0 18px; font-size: 13px; color: #526152; line-height: 1.45; }
+  .google-btn {
+    width: 100%; border: 1.5px solid #D1DDD0; background: #1B3022; color: #FFFFFF;
+    padding: 13px 16px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .gate-divider { font-size: 11px; font-weight: 800; color: #7B8A7B; margin: 4px 0 10px; }
+  .gate-input {
+    width: 100%; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #D1DDD0;
+    background: #F6F9F5; color: #141B14; font-family: inherit; font-size: 13.5px; font-weight: 600;
+    margin-bottom: 10px; outline: none;
+  }
+  .gate-manual-btn {
+    width: 100%; border: none; background: #E7EFE6; color: #1B3022;
+    padding: 11px; border-radius: 12px; font-family: inherit; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  .gate-skip {
+    border: none; background: transparent; color: #64748B; font-family: inherit;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 6px 10px;
+  }
+
+  /* Side Drawer */
+  .drawer-layer {
+    position: absolute; inset: 0; z-index: 5;
+    background: var(--bg); padding: max(38px, env(safe-area-inset-top)) 20px 26px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    color: var(--header-text);
+  }
+  .drawer-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .drawer-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    border: 2.5px solid #4ADE80; display: grid; place-items: center;
+    font-size: 20px; font-weight: 900; flex-shrink: 0;
+  }
+  .drawer-nav { display: flex; flex-direction: column; gap: 8px; max-width: 224px; }
+  .drawer-item {
+    border: 1px solid var(--border); background: rgba(255, 255, 255, 0.11);
+    color: var(--header-text); border-radius: 14px; padding: 11px 14px;
+    font-family: inherit; font-size: 13px; font-weight: 700; text-align: left;
+    cursor: pointer; display: flex; align-items: center; gap: 9px;
+    transition: transform 0.15s var(--spring);
+  }
+  .drawer-item:active { transform: scale3d(0.95, 0.95, 1); }
+  .drawer-item.signout { background: rgba(220, 38, 38, 0.22); border-color: rgba(248, 113, 113, 0.45); color: #FEE2E2; }
+
+  /* Main App Shell */
+  .app-shell {
+    position: absolute; inset: 0; z-index: 15;
+    background: var(--bg); display: flex; flex-direction: column;
+    transform-origin: center right; will-change: transform;
+    transition: transform 0.32s var(--ease), border-radius 0.32s var(--ease);
+    box-shadow: -14px 0 38px rgba(0, 0, 0, 0.45);
+  }
+  .app-shell.drawer-open {
+    transform: translate3d(232px, 0, 0) scale3d(0.84, 0.84, 1);
+    border-radius: 28px; overflow: hidden;
+  }
+  .drawer-scrim { position: absolute; inset: 0; z-index: 40; display: none; cursor: pointer; }
+  .app-shell.drawer-open .drawer-scrim { display: block; }
+
+  /* 3-Line Modern Profile Header */
+  .top-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+    color: var(--header-text);
+  }
+  .profile-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .green-ring-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    border: 2.5px solid #4ADE80; font-size: 17px; font-weight: 900;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .h-name { font-size: 11px; font-weight: 700; opacity: 0.88; line-height: 1.1; }
+  .h-title { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.15; }
+  .h-email { font-size: 11px; font-weight: 600; color: var(--header-muted); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px; }
+
+  .frameless-icons { display: flex; align-items: center; gap: 5px; }
+  .f-ico-btn {
+    width: 36px; height: 36px; border: none; background: transparent;
+    color: var(--header-text); display: grid; place-items: center;
+    cursor: pointer; position: relative; border-radius: 12px;
+    transition: transform 0.16s var(--spring);
+  }
+  .f-ico-btn:active { transform: scale3d(0.86, 0.86, 1); background: rgba(255,255,255,0.12); }
+  .bell-badge {
+    position: absolute; top: 5px; right: 6px; width: 8px; height: 8px;
+    border-radius: 50%; background: #EF4444; box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* Pages */
+  .pages-wrap { flex: 1; overflow-y: auto; padding: 4px 16px 142px; }
+  .page { display: none; }
+  .page.active-page { display: block; animation: pageIn 0.26s var(--ease) both; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /* Hero Card */
+  .hero-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 16px; margin-bottom: 12px;
+  }
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+    border-radius: 99px; background: var(--pin-bg); color: var(--pin-text);
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 8px;
+  }
+  .hero-title { margin: 0 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+  .hero-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+  .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .mini-stat { background: var(--card-inner); border-radius: 14px; padding: 10px 12px; }
+  .mini-stat .k { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; opacity: 0.8; text-transform: uppercase; }
+  .mini-stat .v { font-size: 22px; font-weight: 900; margin-top: 2px; line-height: 1.1; }
+  .hero-test-row { display: flex; gap: 7px; margin-top: 11px; }
+  .hero-test-btn {
+    flex: 1; border: none; border-radius: 12px; padding: 9px 10px;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .hero-test-btn.alarm { background: #DC2626; color: #FFFFFF; }
+  .hero-test-btn.timer { background: var(--accent); color: var(--on-accent); }
+
+  /* Category Pills */
+  .cat-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 8px; margin-bottom: 6px; }
+  .cat-card {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 14px; padding: 8px 13px; font-family: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.2s var(--spring);
+  }
+  .cat-card:active { transform: scale3d(0.92, 0.92, 1); }
+  .cat-card.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .cat-card.active::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.28) 50%, transparent 80%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+    color: var(--header-muted); margin: 10px 2px 8px;
+  }
+
+  /* Exam Card */
+  .exam-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 14px; margin-bottom: 10px;
+  }
+  .exam-card.pinned-card { border-color: rgba(253, 230, 138, 0.48); box-shadow: 0 8px 24px rgba(0,0,0,0.16); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--card-inner); color: var(--text); }
+  .badge.pin { background: var(--pin-bg); color: var(--pin-text); }
+  .badge.urg { background: var(--urgent-bg); color: var(--urgent-text); }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+  .pin-btn {
+    border: 1px solid var(--border); background: var(--card-inner); color: var(--text);
+    border-radius: 12px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pin-btn.active { background: var(--pin-bg); color: var(--pin-text); border-color: transparent; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 7px 0 8px; }
+  .note-box { background: var(--card-inner); border-radius: 13px; padding: 9px 11px; font-size: 12.5px; line-height: 1.45; white-space: pre-line; margin-bottom: 9px; cursor: pointer; }
+  .rem-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .rem-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 10px;
+  }
+  .rem-chip button { border: none; background: transparent; color: inherit; font-size: 13px; font-weight: 900; cursor: pointer; padding: 0 2px; }
+  .no-rem { font-size: 11.5px; color: var(--text-muted); font-style: italic; margin-bottom: 10px; }
+  .card-actions { display: flex; gap: 6px; }
+  .act-btn {
+    flex: 1; border: 1px solid var(--border); background: var(--card-inner); color: var(--text);
+    border-radius: 12px; padding: 8px 6px; font-family: inherit; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .act-btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .act-btn.alert { background: var(--urgent-bg); color: #FFFFFF; border-color: transparent; }
+
+  /* Glossy FAB */
+  .fab-khoroc {
+    position: absolute; right: 16px; bottom: 86px; z-index: 24;
+    border: none; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+    padding: 13px 20px; font-family: inherit; font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34); transition: transform 0.18s var(--spring);
+  }
+  .fab-khoroc:active { transform: scale3d(0.92, 0.92, 1); }
+  .fab-khoroc::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.34) 50%, transparent 75%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  @keyframes fabShine {
+    0%, 55% { transform: translateX(-140%) skewX(-20deg); }
+    100% { transform: translateX(170%) skewX(-20deg); }
+  }
+
+  /* Clean 3-Tab Floating Pill Bottom Dock (Schedule Removed!) */
+  .pill-dock {
+    position: absolute; left: 16px; right: 16px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 25;
+    display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: 6px;
+    padding: 6px 8px; border-radius: 999px;
+    background: var(--dock-bg); border: 1px solid var(--dock-border);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+  }
+  .dock-btn {
+    position: relative; overflow: hidden; border: none; background: transparent;
+    color: rgba(255, 255, 255, 0.8); border-radius: 999px; padding: 8px 6px;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    transition: transform 0.18s var(--spring), background 0.22s ease;
+  }
+  .dock-btn:active { transform: scale3d(0.9, 0.9, 1); }
+  .dock-btn.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 14px rgba(0,0,0,0.26); }
+  .dock-btn.active::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.28) 50%, transparent 78%);
+    transform: translateX(-140%) skewX(-20deg);
+    animation: fabShine 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  .dock-ico { font-size: 16px; line-height: 1; }
+
+  .fiery-wrap {
+    position: relative; width: 28px; height: 28px; border-radius: 10px;
+    background: linear-gradient(135deg, #FF9900, #EA580C); color: #FFFFFF;
+    display: grid; place-items: center; font-size: 14px; font-weight: 900; z-index: 1;
+    box-shadow: 0 0 12px rgba(255, 115, 0, 0.65);
+  }
+  .mb-fire-aura {
+    position: absolute; inset: -4px; border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 60%, rgba(255, 140, 0, 0.72), rgba(239, 68, 68, 0.42) 55%, transparent 100%);
+    z-index: -1; animation: mbAuraFlicker 0.95s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes mbAuraFlicker {
+    0%, 100% { transform: scale3d(1,1,1); opacity: 0.85; }
+    50% { transform: scale3d(1.16,1.16,1); opacity: 0.45; }
+  }
+
+  /* Universal Crisp White Sheets */
+  .backdrop {
+    position: absolute; inset: 0; z-index: 90;
+    background: rgba(0, 0, 0, 0.56); display: none; align-items: flex-end;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-height: 86%; overflow-y: auto;
+    background: #FFFFFF; color: #141B14;
+    border-top-left-radius: 26px; border-top-right-radius: 26px;
+    padding: 18px 18px 26px; animation: sheetUp 0.26s var(--ease);
+  }
+  @keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sheet-top h2 { margin: 0; font-size: 18px; font-weight: 900; color: #141B14; }
+  .close-pill {
+    border: 1px solid #CBD5C9; background: #F1F5F0; color: #1B3022;
+    border-radius: 99px; padding: 6px 13px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 800; color: #4B5B4B; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #D1DDD0;
+    background: #F6F9F5; color: #141B14; font-family: inherit; font-size: 13.5px; font-weight: 600; outline: none;
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 13px; background: #F2F6F1; border: 1px solid #D1DDD0;
+    margin-bottom: 12px; font-size: 13px; font-weight: 800; color: #141B14;
+  }
+  .check-row input { width: 18px; height: 18px; accent-color: #1B3022; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .preset-btn {
+    border: 1px solid #D1DDD0; background: #F6F9F5; color: #141B14;
+    border-radius: 13px; padding: 10px; font-family: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer; text-align: left;
+  }
+  .preset-btn span { display: block; font-size: 10.5px; font-weight: 600; color: #5A6B5A; margin-top: 2px; }
+  .submit-btn {
+    width: 100%; border: none; background: #1B3022; color: #FFFFFF;
+    padding: 12px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .danger-btn {
+    width: 100%; margin-top: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #B91C1C;
+    padding: 10px; border-radius: 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* Theme Grid + Custom Color Builder */
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .theme-opt {
+    border: 1.5px solid #D5E0D3; background: #F6F9F5; color: #141B14;
+    border-radius: 14px; padding: 10px 10px; font-family: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left;
+  }
+  .theme-opt.active { border-color: #1B3022; background: #E7F0E6; }
+  .sw-pair { display: inline-flex; gap: 2px; flex-shrink: 0; }
+  .sw { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); }
+
+  .custom-color-box {
+    background: #F4F7F3; border: 1.5px solid #D5E0D3; border-radius: 16px; padding: 12px;
+  }
+  .custom-color-box h3 { margin: 0 0 10px; font-size: 13px; font-weight: 900; color: #1B3022; }
+  .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .color-pick-card {
+    background: #FFFFFF; border: 1px solid #D1DDD0; border-radius: 12px; padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800;
+  }
+  .color-pick-card input[type="color"] { width: 34px; height: 28px; border: none; background: transparent; cursor: pointer; padding: 0; }
+
+  /* Sound Picker List */
+  .sound-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; border-radius: 14px; border: 1.5px solid #D5E0D3;
+    background: #F6F9F5; margin-bottom: 8px;
+  }
+  .sound-row.active { border-color: #1B3022; background: #E7F0E6; }
+  .sound-meta { cursor: pointer; flex: 1; }
+  .sound-meta .sn { font-size: 13.5px; font-weight: 800; color: #141B14; }
+  .sound-meta .sd { font-size: 11px; font-weight: 600; color: #526152; }
+  .play-chip {
+    border: none; background: #1B3022; color: #FFFFFF; border-radius: 10px;
+    padding: 6px 11px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+
+  .empty-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px 18px; text-align: center; }
+  .empty-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .empty-card p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+  .toast {
+    position: absolute; left: 16px; right: 16px; bottom: 88px; z-index: 145;
+    background: #141B14; color: #FAFDF9; border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; text-align: center;
+    opacity: 0; transform: translate3d(0, 12px, 0); pointer-events: none; transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate3d(0, 0, 0); }
+</style>
+</head>
+<body>
+<div class="app-viewport">
+
+  <!-- Splash Intro -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-badge">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+        <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm6.5-6v-5a6.5 6.5 0 1 0-13 0v5L3.5 18v1h17v-1l-2-2Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <div class="splash-brand">Remind<span>r</span></div>
+    <div class="splash-sub">EXAM NOTES &amp; MOBILE ALARM</div>
+    <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+  </div>
+
+  <!-- Main Gmail Login Gate (Per-Gmail Personal Vault) -->
+  <div class="gmail-gate" id="gmailGate">
+    <div class="gate-card">
+      <div class="gate-logo">⏰</div>
+      <h2>Sign in to Remindr</h2>
+      <p>Sign in with your main Gmail so your pinned exam notes, reminders, themes &amp; alarm sounds stay saved privately to your account.</p>
+      <button type="button" class="google-btn" id="btnGoogleSignIn">
+        <span>G</span><span>Continue with Main Gmail</span>
+      </button>
+      <div class="gate-divider">OR ENTER YOUR GMAIL</div>
+      <input type="email" class="gate-input" id="manualGmailInput" placeholder="yourname@gmail.com" autocomplete="email" />
+      <button type="button" class="gate-manual-btn" id="btnManualGmail">Sign In with This Gmail</button>
+      <button type="button" class="gate-skip" id="btnSkipGmail">Continue without Gmail (Guest)</button>
+    </div>
+  </div>
+
+  <!-- Side Drawer -->
+  <div class="drawer-layer">
+    <div>
+      <div class="drawer-profile">
+        <div class="drawer-avatar" id="drawerAvatar">R</div>
+        <div style="min-width:0;">
+          <div style="font-size:16px;font-weight:900;" id="drawerName">Student</div>
+          <div style="font-size:11.5px;opacity:0.82;word-break:break-all;" id="drawerEmail">Guest Mode</div>
+        </div>
+      </div>
+      <div class="drawer-nav">
+        <button type="button" class="drawer-item" id="drHome">🏠 Home &amp; Pinned</button>
+        <button type="button" class="drawer-item" id="drNotes">📌 All Exam Notes</button>
+        <button type="button" class="drawer-item" id="drTheme">🎨 Themes &amp; Custom Color</button>
+        <button type="button" class="drawer-item" id="drSound">🎵 Alarm Sounds</button>
+        <button type="button" class="drawer-item" id="drPopup">🚨 Test Mobile Alarm</button>
+        <button type="button" class="drawer-item signout" id="drSwitchGmail">🔄 Switch / Sign Out Gmail</button>
+      </div>
+    </div>
+    <div style="font-size:11px;opacity:0.75;font-weight:700;">Remindr v3.1 · Per-Gmail Vault</div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell" id="appShell">
+    <div class="drawer-scrim" id="drawerScrim"></div>
+
+    <!-- 3-Line Modern Profile Header -->
+    <div class="top-header">
+      <div class="profile-left">
+        <button type="button" class="green-ring-avatar" id="openDrawerAvatar" title="Menu">R</button>
+        <div style="min-width:0;">
+          <div class="h-name" id="headerName">Student</div>
+          <div class="h-title">Remindr</div>
+          <div class="h-email" id="headerEmail">Tap to sign in Gmail</div>
+        </div>
+      </div>
+      <div class="frameless-icons">
+        <button type="button" class="f-ico-btn" id="openThemeBtn" title="Colors &amp; Custom Theme">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9"/>
+            <circle cx="9.2" cy="9.8" r="1.6" fill="#F87171"/>
+            <circle cx="14.8" cy="9.8" r="1.6" fill="#60A5FA"/>
+            <circle cx="12" cy="14.6" r="1.6" fill="#FBBF24"/>
+          </svg>
+        </button>
+        <button type="button" class="f-ico-btn" id="openSoundBtn" title="Built-in Alarm Sounds">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2"/>
+            <circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <button type="button" class="f-ico-btn" id="topBellBtn" title="Test Mobile Alarm">
+          <span class="bell-badge"></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm6.5-6v-5a6.5 6.5 0 1 0-13 0v5L3.5 18v1h17v-1l-2-2Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pages (Schedule Removed — Clean Home + Notes) -->
+    <div class="pages-wrap">
+      <div class="page active-page" id="page0">
+        <div class="hero-card" id="heroCard"></div>
+        <div class="cat-strip" id="catStrip">
+          <button type="button" class="cat-card active" data-cat="All">All</button>
+          <button type="button" class="cat-card" data-cat="Pinned">📌 Pinned</button>
+          <button type="button" class="cat-card" data-cat="Exam"><span class="dot" style="background:#EF4444"></span>Exam</button>
+          <button type="button" class="cat-card" data-cat="Quiz"><span class="dot" style="background:#A855F7"></span>Quiz</button>
+          <button type="button" class="cat-card" data-cat="Presentation"><span class="dot" style="background:#38BDF8"></span>Presentation</button>
+          <button type="button" class="cat-card" data-cat="Assignment"><span class="dot" style="background:#F59E0B"></span>Assignment</button>
+        </div>
+        <div id="homeFeed"></div>
+      </div>
+
+      <div class="page" id="page1">
+        <div class="sec-head"><span>📌 Pinned &amp; All Exam Notes</span><span id="notesCount">0</span></div>
+        <div id="notesFeed"></div>
+      </div>
+    </div>
+
+    <!-- Glossy FAB -->
+    <button type="button" class="fab-khoroc" id="fabAdd">＋ Add Exam</button>
+
+    <!-- 3-Tab Floating Pill Bottom Dock -->
+    <nav class="pill-dock" aria-label="Primary Navigation">
+      <button type="button" class="dock-btn active" data-page="0">
+        <span class="dock-ico">🏠</span><span>Home</span>
+      </button>
+      <button type="button" class="dock-btn" data-page="1">
+        <span class="dock-ico">📌</span><span>Notes</span>
+      </button>
+      <button type="button" class="dock-btn" id="dockMenuBtn">
+        <span class="fiery-wrap"><span class="mb-fire-aura"></span>☰</span>
+        <span>Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sheet 1: Add / Edit Exam Note -->
+  <div class="backdrop" id="examSheet">
+    <div class="sheet">
+      <div class="sheet-top">
+        <h2 id="examSheetHeading">Add Exam Note</h2>
+        <button type="button" class="close-pill" id="closeExamSheet">Close</button>
+      </div>
+      <form id="examForm">
+        <input type="hidden" id="fId" />
+        <div class="field">
+          <label for="fTitle">Course / Exam Title *</label>
+          <input type="text" id="fTitle" placeholder="e.g., CSE-301 Database Systems Final" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fCat">Category</label>
+            <select id="fCat">
+              <option value="Exam">Exam</option>
+              <option value="Quiz">Quiz</option>
+              <option value="Presentation">Presentation</option>
+              <option value="Assignment">Assignment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fRoom">Room / Seat</label>
+            <input type="text" id="fRoom" placeholder="Room 304 · Seat A-12" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="fDate">Exam Date *</label><input type="date" id="fDate" required /></div>
+          <div class="field"><label for="fTime">Exam Time *</label><input type="time" id="fTime" required /></div>
+        </div>
+        <div class="field">
+          <label for="fNotes">Exam Notes / Syllabus</label>
+          <textarea id="fNotes" placeholder="• Chapters 3, 4, 5&#10;• Bring admit card &amp; calculator"></textarea>
+        </div>
+        <label class="check-row">
+          <span>📌 Pin this exam note to top</span>
+          <input type="checkbox" id="fPinned" checked />
+        </label>
+        <button type="submit" class="submit-btn">Save Exam Note</button>
+        <button type="button" class="danger-btn" id="deleteExamBtn" style="display:none;">Delete Exam Note</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet 2: Add Reminder Time Anytime -->
+  <div class="backdrop" id="remSheet">
+    <div class="sheet">
+      <div class="sheet-top">
+        <div>
+          <h2>⏰ Add Exam Reminder Time</h2>
+          <div style="font-size:12px;color:#526152;margin-top:2px;" id="remTargetName"></div>
+        </div>
+        <button type="button" class="close-pill" id="closeRemSheet">Close</button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#526152;margin-bottom:7px;">QUICK PRESETS</div>
+      <div class="preset-grid">
+        <button type="button" class="preset-btn" data-preset="1440">🌙 1 Day Before<span>Night-before prep</span></button>
+        <button type="button" class="preset-btn" data-preset="180">☕ 3 Hours Before<span>Final revision</span></button>
+        <button type="button" class="preset-btn" data-preset="60">🎒 1 Hour Before<span>Leave for hall</span></button>
+        <button type="button" class="preset-btn" data-preset="15">🚨 15 Min Before<span>Seat &amp; admit check</span></button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#526152;margin-bottom:7px;">OR SET ANY CUSTOM TIME</div>
+      <form id="remForm">
+        <div class="grid-2">
+          <div class="field"><label for="rDate">Date</label><input type="date" id="rDate" required /></div>
+          <div class="field"><label for="rTime">Time</label><input type="time" id="rTime" required /></div>
+        </div>
+        <div class="field">
+          <label for="rMsg">Alarm Pop-Up Message</label>
+          <input type="text" id="rMsg" placeholder="Exam time eshe gese! Admit card &amp; pen nao." />
+        </div>
+        <button type="submit" class="submit-btn">🔔 Save Mobile Alarm</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sheet 3: 10 Built-In Color Themes + Custom Color Picker -->
+  <div class="backdrop" id="themeSheet">
+    <div class="sheet">
+      <div class="sheet-top">
+        <h2>🎨 Themes &amp; Custom Color</h2>
+        <button type="button" class="close-pill" id="closeThemeSheet">Close</button>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="custom-color-box">
+        <h3>✨ Create Your Own Custom Color</h3>
+        <div class="color-row">
+          <label class="color-pick-card">
+            <span>Background</span>
+            <input type="color" id="customBgInput" value="#1E3A5F" />
+          </label>
+          <label class="color-pick-card">
+            <span>Accent / Pill</span>
+            <input type="color" id="customAccentInput" value="#FBBF24" />
+          </label>
+        </div>
+        <button type="button" class="submit-btn" id="applyCustomColorBtn">Apply Custom Color</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 4: Built-In Alarm Sounds Picker -->
+  <div class="backdrop" id="soundSheet">
+    <div class="sheet">
+      <div class="sheet-top">
+        <h2>🎵 Built-in Alarm Sounds</h2>
+        <button type="button" class="close-pill" id="closeSoundSheet">Close</button>
+      </div>
+      <div id="soundList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function() {
+  const VAULT_KEY = "remindr_gmail_vault_v3";
+  const ACTIVE_EMAIL_KEY = "remindr_active_gmail_v3";
+
+  const THEMES = [
+    { id: "sage-olive", name: "Sage Olive", c1: "#6E866A", c2: "#1B3022" },
+    { id: "taupe-amoled", name: "Taupe AMOLED", c1: "#000000", c2: "#AA997F" },
+    { id: "crimson-velvet", name: "Crimson Velvet", c1: "#4A1018", c2: "#DFCAA8" },
+    { id: "midnight-teal", name: "Midnight Teal", c1: "#04252E", c2: "#2DD4BF" },
+    { id: "royal-amethyst", name: "Royal Amethyst", c1: "#261642", c2: "#D8B4FE" },
+    { id: "sunset-terracotta", name: "Terracotta", c1: "#5C281B", c2: "#FDBA74" },
+    { id: "obsidian-neon", name: "Obsidian Neon", c1: "#090D16", c2: "#38BDF8" },
+    { id: "rose-quartz", name: "Rose Quartz", c1: "#6D293C", c2: "#FFD4DC" },
+    { id: "espresso-mocha", name: "Espresso Mocha", c1: "#2B1D14", c2: "#E7C8A0" },
+    { id: "ivory-light", name: "Ivory Light", c1: "#F3F5F0", c2: "#1B3022" }
+  ];
+
+  const SOUNDS = [
+    { id: "phone_alarm", name: "Phone Default Alarm", desc: "Your phone's built-in system alarm ringtone" },
+    { id: "urgent_bell", name: "Urgent Exam Bell", desc: "Bright triple-bell alert for exams" },
+    { id: "soft_chime", name: "Gentle Study Chime", desc: "Warm melodic rising chime" },
+    { id: "digital_beep", name: "Classic Digital Alarm", desc: "Sharp alarm clock beep-beep-beep" },
+    { id: "radar_pulse", name: "Radar Alert", desc: "Modern pulsing high-attention tone" },
+    { id: "zen_gong", name: "Calm Focus Gong", desc: "Deep resonant study gong" }
+  ];
+
+  function dayISO(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function freshAccountData(email) {
+    const isGuest = !email || email === "guest";
+    const name = isGuest ? "Student" : email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    return {
+      email: isGuest ? "" : email.toLowerCase(),
+      profileName: name,
+      theme: "sage-olive",
+      customBg: "#1E3A5F",
+      customAccent: "#FBBF24",
+      alarmSound: "urgent_bell",
+      items: []
+    };
+  }
+
+  let activeEmail = "";
+  let state = freshAccountData("");
+  let ui = { page: 0, cat: "All", remTargetId: null };
+  let toastTimer = null;
+
+  function readVault() {
+    try { return JSON.parse(localStorage.getItem(VAULT_KEY) || "{}"); } catch (_) { return {}; }
+  }
+  function writeVault(v) {
+    try { localStorage.setItem(VAULT_KEY, JSON.stringify(v)); } catch (_) {}
+  }
+
+  function saveCurrentVault() {
+    const key = activeEmail ? activeEmail.toLowerCase() : "guest";
+    const vault = readVault();
+    vault[key] = state;
+    writeVault(vault);
+    try { localStorage.setItem(ACTIVE_EMAIL_KEY, activeEmail); } catch (_) {}
+  }
+
+  function loadAccount(email) {
+    const clean = (email || "").trim().toLowerCase();
+    activeEmail = clean;
+    const key = clean || "guest";
+    const vault = readVault();
+    if (vault[key]) {
+      state = Object.assign(freshAccountData(clean), vault[key]);
+      state.email = clean;
+    } else {
+      state = freshAccountData(clean);
+      vault[key] = state;
+      writeVault(vault);
+    }
+    try { localStorage.setItem(ACTIVE_EMAIL_KEY, activeEmail); } catch (_) {}
+    applyTheme();
+    updateProfileHeader();
+    render();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  /* Custom Color Luminance & Auto-Contrast Helpers */
+  function hexToRgb(hex) {
+    const h = hex.replace("#", "");
+    return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
+  }
+  function luminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  function shadeHex(hex, delta) {
+    const { r, g, b } = hexToRgb(hex);
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v + delta)));
+    return "#" + [clamp(r), clamp(g), clamp(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  function clearCustomVars() {
+    const root = document.documentElement;
+    ["--bg","--surface","--surface-strong","--card-inner","--border","--text","--text-muted","--header-text","--header-muted","--accent","--on-accent","--dock-bg","--dock-border","--pin-bg","--pin-text"].forEach(v => root.style.removeProperty(v));
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    clearCustomVars();
+    if (state.theme === "custom") {
+      root.setAttribute("data-theme", "custom");
+      const bg = state.customBg || "#1E3A5F";
+      const acc = state.customAccent || "#FBBF24";
+      const darkBg = luminance(bg) < 0.55;
+      const darkAcc = luminance(acc) < 0.55;
+      root.style.setProperty("--bg", bg);
+      root.style.setProperty("--surface", shadeHex(bg, darkBg ? 18 : -14));
+      root.style.setProperty("--surface-strong", shadeHex(bg, darkBg ? 30 : -24));
+      root.style.setProperty("--card-inner", darkBg ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.08)");
+      root.style.setProperty("--border", darkBg ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.14)");
+      root.style.setProperty("--text", darkBg ? "#FAFDF9" : "#141B14");
+      root.style.setProperty("--text-muted", darkBg ? "rgba(255,255,255,0.74)" : "rgba(20,27,20,0.7)");
+      root.style.setProperty("--header-text", darkBg ? "#FAFDF9" : "#141B14");
+      root.style.setProperty("--header-muted", darkBg ? "rgba(255,255,255,0.74)" : "rgba(20,27,20,0.7)");
+      root.style.setProperty("--accent", acc);
+      root.style.setProperty("--on-accent", darkAcc ? "#FFFFFF" : "#141B14");
+      root.style.setProperty("--dock-bg", shadeHex(bg, darkBg ? -18 : -36));
+      root.style.setProperty("--dock-border", darkBg ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.16)");
+      root.style.setProperty("--pin-bg", shadeHex(bg, -25));
+      root.style.setProperty("--pin-text", "#FDE68A");
+    } else {
+      root.setAttribute("data-theme", state.theme || "sage-olive");
+    }
+    document.getElementById("customBgInput").value = state.customBg || "#1E3A5F";
+    document.getElementById("customAccentInput").value = state.customAccent || "#FBBF24";
+  }
+
+  function updateProfileHeader() {
+    const initial = (state.profileName || "S").charAt(0).toUpperCase();
+    document.getElementById("openDrawerAvatar").textContent = initial;
+    document.getElementById("drawerAvatar").textContent = initial;
+    document.getElementById("headerName").textContent = state.profileName || "Student";
+    document.getElementById("drawerName").textContent = state.profileName || "Student";
+    document.getElementById("headerEmail").textContent = activeEmail || "Guest Mode (Tap Menu to Sign In)";
+    document.getElementById("drawerEmail").textContent = activeEmail || "Guest Mode (Local)";
+  }
+
+  function hashAlarmId(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+    return (Math.abs(h) % 80000) + 1000;
+  }
+
+  function fmtDT(dateStr, timeStr) {
+    if (!dateStr) return "";
+    const d = new Date(dateStr + "T" + (timeStr || "09:00"));
+    if (isNaN(d.getTime())) return dateStr + " " + (timeStr || "");
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function countdownText(dateStr, timeStr) {
+    const d = new Date(dateStr + "T" + (timeStr || "09:00"));
+    if (isNaN(d.getTime())) return "Scheduled";
+    const diff = d.getTime() - Date.now();
+    if (diff <= 0) return "Exam Time!";
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return "In " + mins + "m";
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return "In " + hrs + "h " + (mins % 60) + "m";
+    return "In " + Math.floor(hrs / 24) + "d " + (hrs % 24) + "h";
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function goPage(idx) {
+    ui.page = idx;
+    document.getElementById("appShell").classList.remove("drawer-open");
+    document.querySelectorAll(".page").forEach((p, i) => p.classList.toggle("active-page", i === idx));
+    document.querySelectorAll(".dock-btn[data-page]").forEach(b => {
+      b.classList.toggle("active", parseInt(b.getAttribute("data-page"), 10) === idx);
+    });
+    render();
+  }
+
+  function toggleDrawer(force) {
+    const shell = document.getElementById("appShell");
+    if (typeof force === "boolean") shell.classList.toggle("drawer-open", force);
+    else shell.classList.toggle("drawer-open");
+  }
+
+  function triggerAlarm(examId) {
+    const ex = state.items.find(x => x.id === examId) || state.items.find(x => x.pinned) || state.items[0] || {
+      title: "Sample Exam Alert",
+      room: "Room 304",
+      notes: "Bring Admit Card, ID & Scientific Calculator",
+      reminders: []
+    };
+    const msg = (ex.reminders && ex.reminders[0] && ex.reminders[0].msg)
+      ? ex.reminders[0].msg
+      : "Exam time eshe gese! Preparation check kore ber hoye poro.";
+    if (window.RemindrBridge) {
+      window.RemindrBridge.triggerTestAlarmNow(ex.title, ex.room || "", ex.notes || "", msg, state.alarmSound || "urgent_bell");
+    } else {
+      toast("🚨 Alarm triggered (" + state.alarmSound + ")");
+    }
+  }
+
+  function renderCard(item) {
+    const rems = item.reminders || [];
+    const remHtml = rems.length
+      ? `<div class="rem-chips">${rems.map(r => `
+          <span class="rem-chip">
+            🔔 ${esc(fmtDT(r.date, r.time))}
+            <button type="button" data-del-rem="${item.id}::${r.id}" title="Remove">×</button>
+          </span>`).join("")}</div>`
+      : `<div class="no-rem">No reminder time set yet — tap "+ Reminder" anytime</div>`;
+
+    return `
+      <div class="exam-card ${item.pinned ? "pinned-card" : ""}">
+        <div class="card-top">
+          <div>
+            <div class="badges">
+              ${item.pinned ? `<span class="badge pin">📌 PINNED</span>` : ""}
+              <span class="badge">${esc(item.category)}</span>
+              <span class="badge urg">⏳ ${esc(countdownText(item.date, item.time))}</span>
+            </div>
+            <h3 class="card-title" data-edit="${item.id}">${esc(item.title)}</h3>
+          </div>
+          <button type="button" class="pin-btn ${item.pinned ? "active" : ""}" data-pin="${item.id}">
+            ${item.pinned ? "📌 Pinned" : "Pin"}
+          </button>
+        </div>
+        <div class="card-meta">
+          <span>📅 ${esc(fmtDT(item.date, item.time))}</span>
+          ${item.room ? `<span>📍 ${esc(item.room)}</span>` : ""}
+        </div>
+        ${item.notes ? `<div class="note-box" data-edit="${item.id}">${esc(item.notes)}</div>` : ""}
+        ${remHtml}
+        <div class="card-actions">
+          <button type="button" class="act-btn primary" data-open-rem="${item.id}">⏰ + Reminder</button>
+          <button type="button" class="act-btn alert" data-ring="${item.id}">🚨 Alarm</button>
+          <button type="button" class="act-btn" data-edit="${item.id}">✏️ Edit</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const pinnedList = state.items.filter(x => x.pinned);
+    const totalRems = state.items.reduce((s, x) => s + (x.reminders ? x.reminders.length : 0), 0);
+    const spotlight = pinnedList[0] || state.items[0];
+    const soundObj = SOUNDS.find(s => s.id === state.alarmSound) || SOUNDS[1];
+
+    const hero = document.getElementById("heroCard");
+    if (spotlight) {
+      hero.innerHTML = `
+        <div class="hero-pill">${spotlight.pinned ? "📌 PINNED EXAM" : "⏳ NEXT EXAM"} · ${esc(countdownText(spotlight.date, spotlight.time))}</div>
+        <h2 class="hero-title">${esc(spotlight.title)}</h2>
+        <p class="hero-sub">📅 ${esc(fmtDT(spotlight.date, spotlight.time))}${spotlight.room ? " · 📍 " + esc(spotlight.room) : ""}</p>
+        <div class="hero-stats">
+          <div class="mini-stat"><div class="k">Pinned Exams</div><div class="v">${pinnedList.length}</div></div>
+          <div class="mini-stat"><div class="k">Alarm Sound</div><div class="v" style="font-size:13.5px;margin-top:6px;">🎵 ${esc(soundObj.name)}</div></div>
+        </div>
+        <div class="hero-test-row">
+          <button type="button" class="hero-test-btn alarm" id="heroAlarmNow">🚨 Test Alarm</button>
+          <button type="button" class="hero-test-btn timer" id="heroAlarm5s">⚡ 5s Alarm Test</button>
+        </div>
+      `;
+    } else {
+      hero.innerHTML = `
+        <div class="hero-pill">● PERSONAL VAULT READY</div>
+        <h2 class="hero-title">No exams added yet.</h2>
+        <p class="hero-sub">Tap ＋ Add Exam below to save &amp; pin exam notes to ${esc(activeEmail || "your account")}.</p>
+        <div class="hero-test-row">
+          <button type="button" class="hero-test-btn alarm" id="heroAlarmNow">🚨 Test Alarm</button>
+          <button type="button" class="hero-test-btn timer" id="heroAlarm5s">⚡ 5s Alarm Test</button>
+        </div>
+      `;
+    }
+
+    hero.querySelector("#heroAlarmNow").addEventListener("click", () => triggerAlarm(null));
+    hero.querySelector("#heroAlarm5s").addEventListener("click", () => {
+      const ex = state.items.find(x => x.pinned) || state.items[0] || {
+        title: "Exam Time Alert", room: "Exam Hall", notes: "Check admit card & pen!", reminders: []
+      };
+      const msg = (ex.reminders && ex.reminders[0] && ex.reminders[0].msg) || "Exam time eshe gese!";
+      if (window.RemindrBridge) {
+        window.RemindrBridge.scheduleFiveSecAlarm(ex.title, ex.room || "", ex.notes || "", msg, state.alarmSound || "urgent_bell");
+        toast("⚡ 5s Mobile Alarm set! Lock screen or minimize to test!");
+      } else {
+        toast("⚡ 5s Alarm Test scheduled");
+      }
+    });
+
+    const filtered = state.items.filter(x => {
+      if (ui.cat === "Pinned") return x.pinned;
+      if (ui.cat !== "All") return x.category === ui.cat;
+      return true;
+    });
+    const homeBox = document.getElementById("homeFeed");
+    if (!filtered.length) {
+      homeBox.innerHTML = `<div class="empty-card"><h3>No matching exams</h3><p>Tap ＋ Add Exam to pin an exam note &amp; set reminders anytime.</p></div>`;
+    } else {
+      const p = filtered.filter(x => x.pinned);
+      const o = filtered.filter(x => !x.pinned);
+      let h = "";
+      if (p.length) h += `<div class="sec-head"><span>📌 Pinned Exams</span><span>${p.length}</span></div>` + p.map(renderCard).join("");
+      if (o.length) h += `<div class="sec-head"><span>📝 Other Exams</span><span>${o.length}</span></div>` + o.map(renderCard).join("");
+      homeBox.innerHTML = h;
+    }
+
+    document.getElementById("notesCount").textContent = String(state.items.length);
+    const sortedNotes = [...state.items].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    document.getElementById("notesFeed").innerHTML = sortedNotes.length
+      ? sortedNotes.map(renderCard).join("")
+      : `<div class="empty-card"><h3>No exam notes yet</h3><p>Save your syllabus &amp; room details as pinned notes.</p></div>`;
+  }
+
+  function renderThemeSheet() {
+    const grid = document.getElementById("themeGrid");
+    grid.innerHTML = THEMES.map(t => `
+      <button type="button" class="theme-opt ${state.theme === t.id ? "active" : ""}" data-pick-theme="${t.id}">
+        <span class="sw-pair">
+          <span class="sw" style="background:${t.c1}"></span>
+          <span class="sw" style="background:${t.c2}"></span>
+        </span>
+        <span>${t.name}</span>
+      </button>
+    `).join("");
+  }
+
+  function renderSoundSheet() {
+    const list = document.getElementById("soundList");
+    list.innerHTML = SOUNDS.map(s => `
+      <div class="sound-row ${state.alarmSound === s.id ? "active" : ""}">
+        <div class="sound-meta" data-select-sound="${s.id}">
+          <div class="sn">${state.alarmSound === s.id ? "✅ " : ""}${s.name}</div>
+          <div class="sd">${s.desc}</div>
+        </div>
+        <button type="button" class="play-chip" data-play-sound="${s.id}">▶ Play</button>
+      </div>
+    `).join("");
+  }
+
+  function openExamModal(id) {
+    const del = document.getElementById("deleteExamBtn");
+    if (id) {
+      const ex = state.items.find(x => x.id === id);
+      if (!ex) return;
+      document.getElementById("examSheetHeading").textContent = "Edit Exam Note";
+      document.getElementById("fId").value = ex.id;
+      document.getElementById("fTitle").value = ex.title;
+      document.getElementById("fCat").value = ex.category;
+      document.getElementById("fRoom").value = ex.room || "";
+      document.getElementById("fDate").value = ex.date;
+      document.getElementById("fTime").value = ex.time;
+      document.getElementById("fNotes").value = ex.notes || "";
+      document.getElementById("fPinned").checked = !!ex.pinned;
+      del.style.display = "block";
+    } else {
+      document.getElementById("examSheetHeading").textContent = "Add Exam Note";
+      document.getElementById("fId").value = "";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fCat").value = "Exam";
+      document.getElementById("fRoom").value = "";
+      document.getElementById("fDate").value = dayISO(2);
+      document.getElementById("fTime").value = "10:00";
+      document.getElementById("fNotes").value = "";
+      document.getElementById("fPinned").checked = true;
+      del.style.display = "none";
+    }
+    document.getElementById("examSheet").classList.add("open");
+  }
+
+  function openRemModal(id) {
+    const ex = state.items.find(x => x.id === id);
+    if (!ex) return;
+    ui.remTargetId = ex.id;
+    document.getElementById("remTargetName").textContent = `${ex.title} (${fmtDT(ex.date, ex.time)})`;
+    document.getElementById("rDate").value = ex.date;
+    document.getElementById("rTime").value = ex.time;
+    document.getElementById("rMsg").value = `${ex.title} exam time eshe gese! Admit card & pen nao.`;
+    document.getElementById("remSheet").classList.add("open");
+  }
+
+  function addReminder(dateStr, timeStr, msg) {
+    const ex = state.items.find(x => x.id === ui.remTargetId);
+    if (!ex) return;
+    if (!Array.isArray(ex.reminders)) ex.reminders = [];
+    const rem = { id: "r" + Date.now(), date: dateStr, time: timeStr, msg: msg || "Exam time eshe gese!" };
+    ex.reminders.push(rem);
+    saveCurrentVault();
+    if (window.RemindrBridge) {
+      const dt = new Date(dateStr + "T" + (timeStr || "09:00"));
+      if (!isNaN(dt.getTime())) {
+        window.RemindrBridge.scheduleExamAlarm(
+          hashAlarmId(rem.id), dt.getTime(), ex.title, ex.room || "", ex.notes || "", rem.msg, state.alarmSound || "urgent_bell"
+        );
+      }
+    }
+    render();
+    document.getElementById("remSheet").classList.remove("open");
+    toast(`🔔 Mobile alarm set for ${fmtDT(dateStr, timeStr)}`);
+  }
+
+  /* Delegated Events */
+  document.querySelector(".pages-wrap").addEventListener("click", (e) => {
+    const delRem = e.target.closest("[data-del-rem]");
+    if (delRem) {
+      const [exId, rId] = delRem.getAttribute("data-del-rem").split("::");
+      const ex = state.items.find(x => x.id === exId);
+      if (ex) {
+        ex.reminders = (ex.reminders || []).filter(r => r.id !== rId);
+        if (window.RemindrBridge) window.RemindrBridge.cancelExamAlarm(hashAlarmId(rId));
+        saveCurrentVault(); render(); toast("Alarm removed");
+      }
+      return;
+    }
+    const pinBtn = e.target.closest("[data-pin]");
+    if (pinBtn) {
+      const ex = state.items.find(x => x.id === pinBtn.getAttribute("data-pin"));
+      if (ex) { ex.pinned = !ex.pinned; saveCurrentVault(); render(); toast(ex.pinned ? "📌 Pinned to top!" : "Unpinned"); }
+      return;
+    }
+    const remBtn = e.target.closest("[data-open-rem]");
+    if (remBtn) { openRemModal(remBtn.getAttribute("data-open-rem")); return; }
+    const ringBtn = e.target.closest("[data-ring]");
+    if (ringBtn) { triggerAlarm(ringBtn.getAttribute("data-ring")); return; }
+    const editEl = e.target.closest("[data-edit]");
+    if (editEl) { openExamModal(editEl.getAttribute("data-edit")); }
+  });
+
+  document.getElementById("themeGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick-theme]");
+    if (!b) return;
+    state.theme = b.getAttribute("data-pick-theme");
+    applyTheme(); saveCurrentVault(); renderThemeSheet();
+    document.getElementById("themeSheet").classList.remove("open");
+    toast("🎨 Theme updated");
+  });
+
+  document.getElementById("applyCustomColorBtn").addEventListener("click", () => {
+    state.theme = "custom";
+    state.customBg = document.getElementById("customBgInput").value;
+    state.customAccent = document.getElementById("customAccentInput").value;
+    applyTheme(); saveCurrentVault(); renderThemeSheet();
+    document.getElementById("themeSheet").classList.remove("open");
+    toast("✨ Custom color applied!");
+  });
+
+  document.getElementById("soundList").addEventListener("click", (e) => {
+    const playBtn = e.target.closest("[data-play-sound]");
+    if (playBtn) {
+      const sid = playBtn.getAttribute("data-play-sound");
+      if (window.RemindrBridge) window.RemindrBridge.previewNativeSound(sid);
+      toast("🔊 Playing " + (SOUNDS.find(x => x.id === sid) || {name:sid}).name);
+      return;
+    }
+    const sel = e.target.closest("[data-select-sound]");
+    if (sel) {
+      state.alarmSound = sel.getAttribute("data-select-sound");
+      saveCurrentVault(); renderSoundSheet(); render();
+      if (window.RemindrBridge) window.RemindrBridge.previewNativeSound(state.alarmSound);
+      toast("✅ Alarm sound saved!");
+    }
+  });
+
+  /* Gmail Login & Account Isolation */
+  function completeGmailLogin(email) {
+    const clean = (email || "").trim().toLowerCase();
+    if (!clean || !clean.includes("@")) { toast("Please enter a valid Gmail address"); return; }
+    saveCurrentVault();
+    loadAccount(clean);
+    document.getElementById("gmailGate").classList.remove("open");
+    toast("✅ Signed in as " + clean);
+  }
+
+  window.onGoogleAccountPicked = function(email) {
+    completeGmailLogin(email);
+  };
+  window.onGooglePickerFallback = function() {
+    document.getElementById("manualGmailInput").focus();
+    toast("Type your main Gmail below to sign in");
+  };
+
+  document.getElementById("btnGoogleSignIn").addEventListener("click", () => {
+    if (window.RemindrBridge && window.RemindrBridge.pickGoogleAccount) {
+      window.RemindrBridge.pickGoogleAccount();
+    } else {
+      document.getElementById("manualGmailInput").focus();
+      toast("Enter your Gmail below");
+    }
+  });
+  document.getElementById("btnManualGmail").addEventListener("click", () => {
+    completeGmailLogin(document.getElementById("manualGmailInput").value);
+  });
+  document.getElementById("btnSkipGmail").addEventListener("click", () => {
+    loadAccount("");
+    document.getElementById("gmailGate").classList.remove("open");
+  });
+
+  /* Navigation & Modals */
+  document.querySelectorAll(".dock-btn[data-page]").forEach(btn => {
+    btn.addEventListener("click", () => goPage(parseInt(btn.getAttribute("data-page"), 10)));
+  });
+  document.getElementById("dockMenuBtn").addEventListener("click", () => toggleDrawer());
+  document.getElementById("openDrawerAvatar").addEventListener("click", () => toggleDrawer());
+  document.getElementById("drawerScrim").addEventListener("click", () => toggleDrawer(false));
+
+  document.getElementById("drHome").addEventListener("click", () => goPage(0));
+  document.getElementById("drNotes").addEventListener("click", () => goPage(1));
+  document.getElementById("drTheme").addEventListener("click", () => { toggleDrawer(false); renderThemeSheet(); document.getElementById("themeSheet").classList.add("open"); });
+  document.getElementById("drSound").addEventListener("click", () => { toggleDrawer(false); renderSoundSheet(); document.getElementById("soundSheet").classList.add("open"); });
+  document.getElementById("drPopup").addEventListener("click", () => { toggleDrawer(false); triggerAlarm(null); });
+  document.getElementById("drSwitchGmail").addEventListener("click", () => {
+    saveCurrentVault();
+    toggleDrawer(false);
+    document.getElementById("manualGmailInput").value = "";
+    document.getElementById("gmailGate").classList.add("open");
+  });
+
+  document.getElementById("openThemeBtn").addEventListener("click", () => { renderThemeSheet(); document.getElementById("themeSheet").classList.add("open"); });
+  document.getElementById("closeThemeSheet").addEventListener("click", () => document.getElementById("themeSheet").classList.remove("open"));
+  document.getElementById("openSoundBtn").addEventListener("click", () => { renderSoundSheet(); document.getElementById("soundSheet").classList.add("open"); });
+  document.getElementById("closeSoundSheet").addEventListener("click", () => document.getElementById("soundSheet").classList.remove("open"));
+  document.getElementById("topBellBtn").addEventListener("click", () => triggerAlarm(null));
+
+  document.getElementById("catStrip").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    ui.cat = b.getAttribute("data-cat");
+    document.querySelectorAll("#catStrip .cat-card").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    render();
+  });
+
+  document.getElementById("fabAdd").addEventListener("click", () => openExamModal(null));
+  document.getElementById("closeExamSheet").addEventListener("click", () => document.getElementById("examSheet").classList.remove("open"));
+  document.getElementById("closeRemSheet").addEventListener("click", () => document.getElementById("remSheet").classList.remove("open"));
+
+  document.getElementById("examForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("fId").value;
+    const data = {
+      title: document.getElementById("fTitle").value.trim(),
+      category: document.getElementById("fCat").value,
+      room: document.getElementById("fRoom").value.trim(),
+      date: document.getElementById("fDate").value,
+      time: document.getElementById("fTime").value,
+      notes: document.getElementById("fNotes").value.trim(),
+      pinned: document.getElementById("fPinned").checked
+    };
+    if (!data.title) return;
+    if (id) {
+      const i = state.items.findIndex(x => x.id === id);
+      if (i >= 0) state.items[i] = Object.assign({}, state.items[i], data);
+      toast("✅ Exam note updated");
+    } else {
+      state.items.unshift(Object.assign({ id: "ex-" + Date.now(), reminders: [] }, data));
+      toast(data.pinned ? "📌 Exam note saved & pinned!" : "✅ Exam note saved!");
+    }
+    saveCurrentVault(); render();
+    document.getElementById("examSheet").classList.remove("open");
+  });
+
+  document.getElementById("deleteExamBtn").addEventListener("click", () => {
+    const id = document.getElementById("fId").value;
+    const ex = state.items.find(x => x.id === id);
+    if (ex && ex.reminders && window.RemindrBridge) {
+      ex.reminders.forEach(r => window.RemindrBridge.cancelExamAlarm(hashAlarmId(r.id)));
+    }
+    state.items = state.items.filter(x => x.id !== id);
+    saveCurrentVault(); render();
+    document.getElementById("examSheet").classList.remove("open");
+    toast("🗑️ Exam note deleted");
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mins = parseInt(btn.getAttribute("data-preset"), 10);
+      const ex = state.items.find(x => x.id === ui.remTargetId);
+      if (!ex) return;
+      const dt = new Date(new Date(ex.date + "T" + (ex.time || "09:00")).getTime() - mins * 60000);
+      const ds = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+      const ts = `${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+      addReminder(ds, ts, `${ex.title} exam time coming up!`);
+    });
+  });
+
+  document.getElementById("remForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    addReminder(document.getElementById("rDate").value, document.getElementById("rTime").value, document.getElementById("rMsg").value.trim());
+  });
+
+  window.handleAndroidBack = function() {
+    for (const id of ["examSheet", "remSheet", "themeSheet", "soundSheet"]) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains("open")) { el.classList.remove("open"); return "handled"; }
+    }
+    const shell = document.getElementById("appShell");
+    if (shell && shell.classList.contains("drawer-open")) { toggleDrawer(false); return "handled"; }
+    if (ui.page !== 0) { goPage(0); return "handled"; }
+    return "exit";
+  };
+
+  /* Init */
+  let savedEmail = "";
+  try { savedEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || ""; } catch (_) {}
+  if (savedEmail) {
+    loadAccount(savedEmail);
+  } else {
+    loadAccount("");
+    document.getElementById("gmailGate").classList.add("open");
+  }
+
+  const sp = document.getElementById("splashScreen");
+  const fill = document.getElementById("splashFill");
+  requestAnimationFrame(() => { fill.style.width = "100%"; });
+  setTimeout(() => sp.classList.add("hide"), 1150);
+})();
+</script>
+</body>
+</html>
