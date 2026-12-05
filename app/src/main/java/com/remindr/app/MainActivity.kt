@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -24,8 +25,10 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private var previewPlayer: MediaPlayer? = null
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val NOTIF_PERM_REQ = 2001
     private val GOOGLE_ACCT_REQ = 2004
+    private val FILE_CHOOSER_REQ = 2005
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +37,7 @@ class MainActivity : Activity() {
         requestNotificationPermissionIfNeeded()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#6E866A"))
+            setBackgroundColor(Color.parseColor("#6F866A"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
@@ -48,6 +51,7 @@ class MainActivity : Activity() {
                 domStorageEnabled = true
                 databaseEnabled = true
                 allowFileAccess = true
+                allowContentAccess = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 builtInZoomControls = false
                 displayZoomControls = false
@@ -57,7 +61,27 @@ class MainActivity : Activity() {
             }
 
             webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    callback: ValueCallback<Array<Uri>>?,
+                    params: FileChooserParams?
+                ): Boolean {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = callback
+                    return try {
+                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        startActivityForResult(Intent.createChooser(intent, "Select Background Image"), FILE_CHOOSER_REQ)
+                        true
+                    } catch (_: Exception) {
+                        filePathCallback = null
+                        false
+                    }
+                }
+            }
             addJavascriptInterface(RemindrBridge(), "RemindrBridge")
             loadUrl("file:///android_asset/index.html")
         }
@@ -75,12 +99,24 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == GOOGLE_ACCT_REQ && resultCode == RESULT_OK && data != null) {
-            val email = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-            if (!email.isNullOrBlank() && this::webView.isInitialized) {
-                val safe = email.replace("'", "\\'")
+        if (requestCode == FILE_CHOOSER_REQ) {
+            val res = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
+            filePathCallback?.onReceiveValue(res)
+            filePathCallback = null
+            return
+        }
+        if (requestCode == GOOGLE_ACCT_REQ) {
+            if (resultCode == RESULT_OK && data != null) {
+                val email = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+                if (!email.isNullOrBlank() && this::webView.isInitialized) {
+                    val safe = email.replace("'", "\\'")
+                    runOnUiThread {
+                        webView.evaluateJavascript("window.onGoogleAccountPicked && window.onGoogleAccountPicked('$safe')", null)
+                    }
+                }
+            } else if (this::webView.isInitialized) {
                 runOnUiThread {
-                    webView.evaluateJavascript("window.onGoogleAccountPicked && window.onGoogleAccountPicked('$safe')", null)
+                    webView.evaluateJavascript("window.onGoogleAccountCancelled && window.onGoogleAccountCancelled()", null)
                 }
             }
             return
@@ -120,6 +156,26 @@ class MainActivity : Activity() {
 
     inner class RemindrBridge {
         @JavascriptInterface
+        fun getAppVersion(): String {
+            return try {
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "3.4.0"
+            } catch (_: Exception) {
+                "3.4.0"
+            }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    startActivity(intent)
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun pickGoogleAccount() {
             runOnUiThread {
                 try {
@@ -131,7 +187,7 @@ class MainActivity : Activity() {
                     startActivityForResult(intent, GOOGLE_ACCT_REQ)
                 } catch (_: Exception) {
                     if (this@MainActivity::webView.isInitialized) {
-                        webView.evaluateJavascript("window.onGooglePickerFallback && window.onGooglePickerFallback()", null)
+                        webView.evaluateJavascript("window.onGoogleAccountCancelled && window.onGoogleAccountCancelled()", null)
                     }
                 }
             }
